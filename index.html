@@ -392,6 +392,45 @@
   .cap{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:14px 0 0}
   .panel-in .chips{margin-top:4px}
 
+  /* ---------- blueprint ---------- */
+  .bp-open{
+    display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 14px;
+    width:100%;margin:0 0 22px;padding:13px 16px;border-radius:10px;
+    font:inherit;font-size:14px;text-align:left;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    transition:border-color .3s ease,background-color .3s ease;
+  }
+  .bp-open:hover{border-color:var(--ink)}
+  .bp-open b{font-size:14px;letter-spacing:-.01em}
+  .bp-open .bp-i{grid-column:1;color:var(--muted);font-size:13px;line-height:1.45}
+  .bp-open .bp-a{grid-column:2;grid-row:1/span 2;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  dialog.blueprint{width:min(860px,calc(100vw - 32px))}
+  .bp-h{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:32px 0 14px}
+  .layers{border-top:1px solid var(--line-soft)}
+  .layer{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+  .layer .n{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--faint);padding-top:3px}
+  .layer b{display:block;font-size:14.5px;letter-spacing:-.01em;margin-bottom:3px}
+  .layer p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .flow{list-style:none;counter-reset:s;margin:0;padding:0}
+  .flow li{position:relative;counter-increment:s;padding:0 0 20px 36px}
+  .flow li::before{content:counter(s);position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+  .flow li::after{content:"";position:absolute;left:11px;top:27px;bottom:4px;width:1px;background:var(--line-soft)}
+  .flow li:last-child{padding-bottom:0}
+  .flow li:last-child::after{display:none}
+  .flow b{display:block;font-size:14.5px;letter-spacing:-.01em;margin-bottom:3px}
+  .flow p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .dec{display:grid;gap:12px}
+  .dec div{border:1px solid var(--line);border-left:2px solid var(--ink);border-radius:10px;padding:14px 16px;background:var(--card)}
+  .dec b{display:block;font-size:14.5px;letter-spacing:-.01em;margin-bottom:4px}
+  .dec p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .bp-note{margin:26px 0 0;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13.5px;line-height:1.55}
+  .bp-note b{color:var(--ink)}
+  @media (max-width:700px){
+    .layer{grid-template-columns:26px 1fr;gap:10px}
+    .flow li{padding-left:32px}
+    .bp-open .bp-a{display:none}
+  }
+
   /* ---------- live embeds inside the panels ---------- */
   .embed{
     display:flex;flex-direction:column;margin-top:18px;overflow:hidden;
@@ -665,11 +704,16 @@
     </div>
     <h3 id="friday-title">An AI desktop assistant that acts, not just answers.</h3>
     <p class="p-desc">Friday runs on my Windows machine. It listens in realtime, sees the screen, clicks and types on my behalf, and writes documents from a single instruction.</p>
+    <button class="bp-open" type="button" data-bp="friday" aria-haspopup="dialog">
+      <b>Blueprint</b>
+      <span class="bp-i">What it is made of, how one instruction travels through it, and the decisions behind it</span>
+      <span class="bp-a" aria-hidden="true">Open &#8599;</span>
+    </button>
     <ul class="does">
       <li>Listens in realtime and replies in voice.</li>
       <li>Sees the screen, so it can act on whatever is open.</li>
       <li>Controls the computer: opens apps, clicks, types, runs a task end to end.</li>
-      <li>35 runnable agents for building, review and research.</li>
+      <li>Specialist agents for building, review and research.</li>
       <li>A code studio that plans a job across several agents and streams their work.</li>
       <li>Writes and formats documents from one instruction.</li>
     </ul>
@@ -700,6 +744,11 @@
     </div>
     <h3 id="duetmeet-title">A meeting assistant that sits in the call and writes the notes.</h3>
     <p class="p-desc">DuetMeet joins the meeting, listens, follows the language being spoken, and comes back with a summary, the decisions and the action items.</p>
+    <button class="bp-open" type="button" data-bp="duetmeet" aria-haspopup="dialog">
+      <b>Blueprint</b>
+      <span class="bp-i">What it is made of, how one meeting travels through it, and the decisions behind it</span>
+      <span class="bp-a" aria-hidden="true">Open &#8599;</span>
+    </button>
     <ul class="does">
       <li>Joins a Google Calendar meeting as a bot.</li>
       <li>Records and transcribes the call.</li>
@@ -727,6 +776,11 @@
     </div>
     <h3 id="sitestudio-title">A page builder where every section is written by its own agent.</h3>
     <p class="p-desc">Site Studio takes one brief, splits it into sections, and hands each section to its own agent. The page grows on screen as the sections land.</p>
+    <button class="bp-open" type="button" data-bp="sitestudio" aria-haspopup="dialog">
+      <b>Blueprint</b>
+      <span class="bp-i">What it is made of, how one brief becomes a page, and the decisions behind it</span>
+      <span class="bp-a" aria-hidden="true">Open &#8599;</span>
+    </button>
     <ul class="does">
       <li>Splits a brief into eight sections: nav, hero, buttons, about, skills, projects, contact, footer.</li>
       <li>One agent per section, with real dependencies between them.</li>
@@ -741,6 +795,24 @@
       <div class="shot"><img src="images/site-studio.png" alt="A portfolio page rendered by Site Studio." width="1200" height="958"></div>
     </div>
     <p class="cap">A page Site Studio built, section by section</p>
+  </div>
+</dialog>
+
+<dialog class="panel blueprint" id="panel-blueprint" aria-labelledby="bp-title">
+  <div class="panel-in">
+    <div class="panel-bar">
+      <span class="panel-k" id="bp-k">Blueprint</span>
+      <button class="panel-x" type="button" data-close>Close</button>
+    </div>
+    <h3 id="bp-title"></h3>
+    <p class="p-desc" id="bp-sub"></p>
+    <p class="bp-h">The layers</p>
+    <div class="layers" id="bp-layers"></div>
+    <p class="bp-h" id="bp-flow-h">One request, end to end</p>
+    <ol class="flow" id="bp-flow"></ol>
+    <p class="bp-h">The decisions that made it work</p>
+    <div class="dec" id="bp-dec"></div>
+    <p class="bp-note" id="bp-note"></p>
   </div>
 </dialog>
 
@@ -934,6 +1006,138 @@
   /* ---------- deep link: ?project=friday ---------- */
   var m = /[?&]project=([a-z]+)/.exec(location.search);
   if (m) setTimeout(function () { openPanel(m[1]); }, 120);
+})();
+</script>
+<script>
+(function () {
+  var BP = {
+    friday: {
+      kicker: "01 / Friday \u00b7 Blueprint",
+      title: "How Friday is put together.",
+      sub: "The shape of the system, one instruction travelling through it, and the decisions that made it work. The source stays private, so this is the architecture and the reasoning, not the code.",
+      layers: [
+        ["Desktop shell", "An Electron app that lives on the desktop, not in a browser tab: a small notch on the top edge while it listens, and a full dashboard window when I want to see what it is doing."],
+        ["Voice loop", "Speech in and speech out on one realtime session with the model, so I can talk over it and it stops mid-sentence instead of finishing its turn first."],
+        ["Senses", "Before it acts it looks: a screenshot plus the control tree of the focused window, which tells it what is really on screen and which buttons exist."],
+        ["Hands", "A tool layer that clicks, types, opens apps, runs commands and writes files. Every action reports back, and the screen is read again to confirm it landed."],
+        ["Routing", "A provider router across several model providers, choosing per task, rotating keys, and falling back to the next provider when one hits its limit."],
+        ["Agents", "A registry of specialist agents for building, review, research and documents. A planner hands them bounded steps and their progress streams into one view."],
+        ["Memory", "A local store of my preferences and past corrections, so a mistake made once is not repeated on the next instruction."],
+        ["Keys", "API keys are entered in the app and encrypted against my Windows login. They never sit in a file in the project."]
+      ],
+      flowTitle: "One instruction, end to end: build me a login page",
+      flow: [
+        ["Wake", "The wake word opens the microphone and the audio stream goes to the live voice session."],
+        ["Intent", "The model answers with an intent and a tool call, not a paragraph."],
+        ["Act", "The tool layer opens the app or writes the file."],
+        ["Check", "The screen or the filesystem is read back. If it does not match what was asked, it tries another route and says the failure out loud instead of reporting success."],
+        ["Plan", "For a build, the planner splits the job into steps and gives them to agents. The dashboard shows each agent working as its output streams in."],
+        ["Close", "The result is checked once more and spoken back. If I corrected it along the way, the correction goes into memory."]
+      ],
+      dec: [
+        ["Look before and after every action.", "Screen reading is slower than a scripted shortcut, but a shortcut that misses leaves the machine in a wrong state and still reports success. Reading the control tree, acting, then reading again is the difference between doing the task and claiming it."],
+        ["Keep the voice on its own provider.", "A long coding run on the same key starves the microphone and the assistant goes deaf mid-conversation. Routing by task keeps voice and code off each other's quota."],
+        ["Agents get a step, not the job.", "The planner hands out one bounded step at a time and keeps the plan itself. A sub-agent that wanders cannot take the whole task down with it."],
+        ["Free tiers are a design constraint.", "Everything is built to run on free keys: rotation, request caps, caching and a fallback order. That is what lets it run all day on a student budget."]
+      ],
+      note: "<b>Not in here:</b> the source. Friday is proprietary and the code stays private. This is the architecture and the reasoning behind it."
+    },
+    duetmeet: {
+      kicker: "02 / DuetMeet \u00b7 Blueprint",
+      title: "How DuetMeet is put together.",
+      sub: "Built on FlowMeet, a team project where I owned the frontend and the deployment. DuetMeet is my own fork of that codebase. This is the architecture, the path one meeting takes through it, and the decisions behind it.",
+      layers: [
+        ["Landing", "A scroll story that follows one person through a working day, so the product explains itself before anyone signs up."],
+        ["Client app", "Meetings, calendar, recordings, and a live pipeline view for a bot that is in a call right now."],
+        ["API", "A Node service that owns sessions, meeting records and bot deploys, and is the only part that talks to outside providers."],
+        ["Calendar", "Google Calendar over OAuth: what is coming up, which meetings get a bot, and when."],
+        ["Bot", "A notetaker bot joins the Meet link, gets admitted from the People panel, and comes back with the audio."],
+        ["Transcript and report", "Transcription first, then a model turns it into a summary, the decisions and the action items, in the language the meeting was held in."],
+        ["Admin", "A separate admin app with its own login, for running the product without shipping operator screens inside the customer app."]
+      ],
+      flowTitle: "One meeting, end to end",
+      flow: [
+        ["Sign in", "Google sign-in, and the calendar comes in over OAuth."],
+        ["Choose", "Pick a meeting. The app decides whether it gets a bot."],
+        ["Deploy", "The API asks the bot provider to join that Meet link."],
+        ["Admit", "The bot appears in the waiting list and someone has to let it in."],
+        ["Record", "It records the call and hands the audio back."],
+        ["Report", "Transcription, then a summary, the decisions and the action items."],
+        ["Read", "The report lands in the dashboard next to the recording."]
+      ],
+      dec: [
+        ["Webhooks through a keyhole, not an open door.", "The bot provider has to call back into a machine that is not on the internet. A small forwarder exposes exactly two routes, the webhook and the voice socket, and answers 404 to everything else, so the rest of the API is never reachable from outside."],
+        ["One file owns the product's name.", "The bot name, the wake phrase and the product copy come from one place. Turning FlowMeet into DuetMeet was a rename, not a rewrite."],
+        ["Recording and speaking are different abilities.", "A recording bot can sit in many meetings at once, a speaking bot only in one. Treating them as separate capabilities keeps the product honest about what it can do at the same time."],
+        ["The admin app is its own app.", "Operator screens, a separate login, a separate deploy. Nothing about running the product sits inside the customer's app."]
+      ],
+      note: "<b>Whose work this is:</b> the FlowMeet backend is a team effort and not mine alone. What I own on that codebase is the frontend and the deployment, and the fork I ship as DuetMeet. The source stays private."
+    },
+    sitestudio: {
+      kicker: "03 / Site Studio \u00b7 Blueprint",
+      title: "How Site Studio is put together.",
+      sub: "One brief in, one page out, with a separate agent writing each section. Node only, no build step, and it runs offline against a mock provider.",
+      layers: [
+        ["Brief", "One short description of the page. The planner turns it into a list of sections."],
+        ["Planner", "Decides the sections, their order, and what each one depends on, so the hero knows about the nav above it and the footer knows what came before."],
+        ["Section agents", "One agent per section, each with its own instructions and only the context it needs."],
+        ["Writer", "Every finished section is written to disk as real HTML and pushed into the preview, so the page is built in front of you."],
+        ["Stream", "Server-sent events carry agent status and code from the server to the page, one direction, no polling."],
+        ["Provider switch", "A real model in normal use, a mock provider for offline runs, behind the same interface."]
+      ],
+      flowTitle: "One brief, end to end",
+      flow: [
+        ["Split", "The brief arrives and the planner names the sections."],
+        ["Order", "Dependencies are set: nav before hero, projects before contact."],
+        ["Write", "Each agent starts once the sections it depends on are done."],
+        ["Land", "A finished section is written to disk and announced over the stream."],
+        ["Show", "The preview shows that section, so the page fills in as the work lands."],
+        ["Re-run", "Every section can be run again on its own without touching the rest."]
+      ],
+      dec: [
+        ["Sections, not one big generation.", "A single model call for a whole page drifts: by the fourth section it has forgotten the first. Splitting it gives each agent a small job, a real dependency graph, and the ability to redo one section alone."],
+        ["Write to disk, do not hold it in memory.", "The preview is the real file. What you see is what is on disk, so there is no second copy of the page to keep in sync."],
+        ["No build step, on purpose.", "Node plus plain HTML, CSS and JavaScript, one folder, nothing to install. It runs on a machine with nothing set up, and it runs offline."]
+      ],
+      note: "<b>Where this stands:</b> it was built as a working demo of the multi-agent idea. The source is not published."
+    }
+  };
+
+  var dlg = document.getElementById('panel-blueprint');
+  if (!dlg) return;
+
+  function layerHTML(l, i) {
+    return '<div class="layer"><span class="n">' + (i < 9 ? '0' + (i + 1) : (i + 1)) + '</span><div><b>' + l[0] + '</b><p>' + l[1] + '</p></div></div>';
+  }
+  function flowHTML(s) {
+    return '<li><b>' + s[0] + '</b><p>' + s[1] + '</p></li>';
+  }
+  function decHTML(s) {
+    return '<div><b>' + s[0] + '</b><p>' + s[1] + '</p></div>';
+  }
+  function render(id) {
+    var d = BP[id];
+    if (!d) return;
+    document.getElementById('bp-k').textContent = d.kicker;
+    document.getElementById('bp-title').textContent = d.title;
+    document.getElementById('bp-sub').textContent = d.sub;
+    document.getElementById('bp-layers').innerHTML = d.layers.map(layerHTML).join('');
+    document.getElementById('bp-flow-h').textContent = d.flowTitle;
+    document.getElementById('bp-flow').innerHTML = d.flow.map(flowHTML).join('');
+    document.getElementById('bp-dec').innerHTML = d.dec.map(decHTML).join('');
+    document.getElementById('bp-note').innerHTML = d.note;
+  }
+
+  document.querySelectorAll('.bp-open').forEach(function (b) {
+    b.addEventListener('click', function () {
+      render(b.getAttribute('data-bp'));
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      var box = dlg.querySelector('.panel-in');
+      if (box) box.scrollTop = 0;
+      var x = dlg.querySelector('[data-close]');
+      if (x) x.focus();
+    });
+  });
 })();
 </script>
 </body>
