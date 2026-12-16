@@ -703,7 +703,7 @@
          is the only place on the page that points at the video. -->
     <div class="demo">
       <div class="embed-bar"><span>Friday &middot; demo &middot; 21s</span><span>Interactive preview &middot; scripted replies</span></div>
-      <video src="images/friday-preview.mp4" poster="images/friday-preview-poster.jpg"
+      <video data-src="images/friday-preview.mp4" poster="images/friday-preview-poster.jpg"
              width="1280" height="800" autoplay muted loop playsinline controls preload="metadata"
              aria-label="A 21 second recording of the interactive Friday preview: the orb, a typed instruction, and the Agents, Code Studio and Briefing chips answering with scripted replies."></video>
     </div>
@@ -825,8 +825,16 @@
     var d = document.getElementById('panel-' + id);
     if (!d || typeof d.showModal !== 'function') return;
     /* the live frames load only when their panel opens, so the page itself stays light */
-    d.querySelectorAll('iframe[data-src]').forEach(function (f) {
-      if (!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+    d.querySelectorAll('iframe[data-src], video[data-src]').forEach(function (f) {
+      if (f.getAttribute('src')) return;
+      f.setAttribute('src', f.getAttribute('data-src'));
+      if (f.tagName === 'VIDEO') {
+        f.load();
+        if (f.hasAttribute('autoplay')) {
+          var pr = f.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        }
+      }
     });
     d.showModal();
     var x = d.querySelector('[data-close]');
