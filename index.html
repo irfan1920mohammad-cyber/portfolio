@@ -185,16 +185,11 @@
     will-change:margin-top;
   }
   .portrait{
-    width:clamp(180px,21vw,300px);aspect-ratio:3/4;
+    display:block;width:clamp(210px,21vw,300px);aspect-ratio:3/4;
+    object-fit:cover;object-position:center 32%;
     border:1px solid var(--line);border-radius:2px;
-    background:
-      repeating-linear-gradient(45deg,var(--line-soft) 0 1px,transparent 1px 9px),
-      var(--card);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-    color:var(--faint);font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
     box-shadow:var(--shadow);
   }
-  .portrait .ph-sub{letter-spacing:.1em;opacity:.8}
   .hero-h1 .l1,.hero-h1 .l2{display:inline-block}
 
   /* ---------- about ---------- */
@@ -206,14 +201,10 @@
     font-size:clamp(34px,4.3vw,64px);line-height:.98;letter-spacing:-.04em;font-weight:600;margin:0;
   }
   .about-photo{
-    aspect-ratio:4/5;border:1px solid var(--line);border-radius:18px;
-    background:
-      repeating-linear-gradient(-45deg,var(--line-soft) 0 1px,transparent 1px 9px),
-      var(--card);
-    display:flex;align-items:center;justify-content:center;
-    color:var(--faint);font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
-    box-shadow:var(--shadow);
+    aspect-ratio:4/5;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    background:var(--card);box-shadow:var(--shadow);
   }
+  .about-photo img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
   .about-claim{font-size:clamp(16px,1.5vw,19px);line-height:1.5;color:var(--muted);margin:0}
   .about-claim strong{color:var(--ink);font-weight:600}
   .about-rule{
@@ -440,14 +431,8 @@
       <span class="ln"><span class="brk">&lt;</span> SOFTWARE</span>
       <span class="ln">ENGINEER <span class="brk">/&gt;</span></span>
     </h1>
-    <!-- Portrait: replace the .portrait placeholder with
-         <img class="portrait" src="images/portrait.jpg" alt="Mohammad Irfan" width="300" height="400">
-         when the photo arrives. Keep the same class so the layout holds. -->
     <div class="portrait-wrap" id="portraitWrap">
-      <div class="portrait" role="img" aria-label="Portrait of Mohammad Irfan">
-        <span>Portrait</span>
-        <span class="ph-sub">3:4</span>
-      </div>
+      <img class="portrait" src="images/portrait.jpg" alt="Mohammad Irfan" width="960" height="1280">
     </div>
     <div class="hero-meta">
       <span>&copy;2026</span>
@@ -460,7 +445,7 @@
   <section class="sec" id="about" aria-labelledby="about-h">
     <div class="about-grid">
       <h2 class="about-h rv rise" id="about-h">Hi, I&rsquo;m<br>Mohammad Irfan.</h2>
-      <div class="about-photo rv" aria-hidden="true"><span>Portrait</span></div>
+      <div class="about-photo rv"><img src="images/portrait-600.jpg" alt="" width="600" height="800"></div>
       <p class="about-claim rv rise">I build AI software that does the work, not just talks about it. Final-year <strong>B.Tech in Computer Science (Data Science)</strong> at Vaagdevi Engineering College, Warangal.</p>
     </div>
     <div class="about-rule rv">
