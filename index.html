@@ -181,7 +181,7 @@
     font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
   }
   .portrait-wrap{
-    position:relative;z-index:2;margin-top:-2.2vw;
+    position:relative;z-index:2;margin-top:calc(-2.8vw + var(--drift,0px));
     will-change:margin-top;
   }
   .portrait{
@@ -378,7 +378,7 @@
     .hero-h1{font-size:clamp(40px,12.6vw,72px)}
     .hero-h1 .brk{font-size:.44em;vertical-align:.1em;padding:0 .02em}
     .hero-meta{position:static;margin-top:28px;font-size:10px;justify-content:center;gap:18px;flex-wrap:wrap}
-    .portrait-wrap{margin-top:18px}
+    .portrait-wrap{margin-top:calc(-14px + var(--drift,0px))}
     .about-photo{max-width:240px}
     .stack-grid{grid-template-columns:1fr}
     .folders{grid-template-columns:1fr}
@@ -394,7 +394,6 @@
     .folder,.folder:hover,.folder:focus-visible{top:0;transition:none}
     .folder:hover .go{transform:none}
     .pill-links,.pill-links > div,.link,.go{transition:none}
-    .portrait-wrap{margin-top:0 !important}
   }
 </style>
 </head>
@@ -759,7 +758,7 @@
     if (y > window.innerHeight * 1.4) return;
     heroH1.style.transform = 'translate3d(0,' + (y * 0.055).toFixed(1) + 'px,0)';
     heroH1.style.opacity = Math.max(0, 1 - y / (window.innerHeight * 0.95)).toFixed(3);
-    portrait.style.marginTop = Math.min(90, y * 0.14).toFixed(1) + 'px';
+    portrait.style.setProperty('--drift', Math.min(90, y * 0.14).toFixed(1) + 'px');
   }
   if (!reduce) {
     window.addEventListener('scroll', function () {
