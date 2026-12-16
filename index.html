@@ -315,6 +315,16 @@
   .link:hover{padding-left:10px}
   .link .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
   .link .v{font-size:clamp(16px,2.2vw,26px);font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+  .link-resume{align-items:center}
+  .resume-acts{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .r-btn{
+    font:inherit;font-size:13px;font-weight:500;letter-spacing:0;color:var(--ink);
+    background:transparent;border:1px solid var(--line);border-radius:999px;
+    min-height:38px;padding:0 16px;display:inline-flex;align-items:center;gap:7px;
+    transition:background-color .3s ease,border-color .3s ease;
+  }
+  .r-btn:hover{background:var(--card);border-color:var(--ink)}
+  .r-btn svg{width:15px;height:15px;display:block}
 
   /* ---------- footer band ---------- */
   .band{
@@ -411,6 +421,9 @@
     .folders{grid-template-columns:1fr}
     .pill{padding:5px 5px 5px 14px}
     .pill-name{font-size:13px}
+    .link-resume{flex-wrap:wrap;row-gap:12px}
+    .resume-acts{width:100%;justify-content:flex-start}
+    .r-btn{min-height:42px;padding:0 18px}
     .exp li{grid-template-columns:1fr;gap:6px}
     .exp .e-tag{order:-1}
     .band-foot{padding:16px 18px 20px}
@@ -436,7 +449,7 @@
       <span>Links</span>
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
     </button>
-    <a class="pill-btn" href="resume/Mohammad-Irfan-Resume.pdf" download="Mohammad-Irfan-Resume.pdf" aria-label="Download resume (PDF, one page)">
+    <a class="pill-btn" href="resume/Mohammad-Irfan-Resume.pdf" target="_blank" rel="noopener" aria-label="Open the resume PDF in a new tab">
       <span>Resume</span>
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2.6v7.6M4.8 7.2L8 10.4l3.2-3.2M3 13.2h10"/></svg>
     </a>
@@ -451,7 +464,7 @@
     <a href="#work">Projects</a>
     <a href="#experience">Experience</a>
     <a href="#contact">Contact</a>
-    <a href="resume/Mohammad-Irfan-Resume.pdf" download="Mohammad-Irfan-Resume.pdf">Resume</a>
+    <a href="resume/Mohammad-Irfan-Resume.pdf" target="_blank" rel="noopener">Resume</a>
   </div></div>
 </nav>
 
@@ -590,10 +603,17 @@
   <section class="sec" id="contact" aria-labelledby="contact-h">
     <h2 class="contact-h rv rise" id="contact-h">Let&rsquo;s talk.</h2>
     <div class="links rv">
-      <a class="link" href="resume/Mohammad-Irfan-Resume.pdf" download="Mohammad-Irfan-Resume.pdf">
+      <div class="link link-resume">
         <span class="k">Resume</span>
-        <span class="v">One page, PDF <span aria-hidden="true">&#8595;</span></span>
-      </a>
+        <span class="v resume-acts">
+          <a class="r-btn" href="resume/Mohammad-Irfan-Resume.pdf" target="_blank" rel="noopener">Open
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6.2 3.6h6.2v6.2M12.4 3.6L4 12"/></svg>
+          </a>
+          <a class="r-btn" href="resume/Mohammad-Irfan-Resume.pdf" download="Mohammad-Irfan-Resume.pdf">Download
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2.6v7.6M4.8 7.2L8 10.4l3.2-3.2M3 13.2h10"/></svg>
+          </a>
+        </span>
+      </div>
       <a class="link" href="mailto:irfan1920mohammad@gmail.com">
         <span class="k">Email</span>
         <span class="v">irfan1920mohammad@gmail.com</span>
