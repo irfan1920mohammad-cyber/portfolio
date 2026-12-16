@@ -180,9 +180,27 @@
     display:flex;justify-content:space-between;gap:16px;
     font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
   }
+  .hero{perspective:1200px}
   .portrait-wrap{
     position:relative;z-index:2;margin-top:calc(-2.8vw + var(--drift,0px));
     will-change:margin-top;
+    touch-action:pan-y;
+    transition:transform .65s cubic-bezier(.2,.7,.2,1);
+  }
+  /* the tilt exists only while a pointer or a finger is on the photo, so the
+     image box never carries a permanent transform */
+  .portrait-wrap.is-live{
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition-duration:.13s;
+  }
+  /* hairline frame behind the photo, drifting the other way: depth without glass */
+  .portrait-wrap::after{
+    content:"";position:absolute;inset:-10px;border:1px solid var(--line);border-radius:3px;
+    opacity:0;pointer-events:none;
+    transition:opacity .5s ease,transform .65s cubic-bezier(.2,.7,.2,1);
+  }
+  .portrait-wrap.is-live::after{
+    opacity:.65;transform:translate3d(var(--fx,0px),var(--fy,0px),0);
   }
   .portrait{
     display:block;width:clamp(210px,21vw,300px);aspect-ratio:3/4;
@@ -333,10 +351,12 @@
     transition:background-color .5s ease,color .5s ease;
   }
   .band .word{
-    font-size:clamp(56px,15.5vw,240px);font-weight:700;letter-spacing:-.045em;line-height:.8;
+    /* sized to the band by the script below; this fallback already fits, so
+       the name is never cut mid-word if the script has not run yet */
+    font-size:clamp(34px,calc(100vw / 7.4),240px);font-weight:700;letter-spacing:-.045em;line-height:.8;
     text-transform:uppercase;white-space:nowrap;
     opacity:.10;
-    margin:0;padding:0 0 .06em;
+    margin:0;padding:0 16px .06em;
   }
   .band-foot{
     display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
@@ -836,6 +856,83 @@
       window.requestAnimationFrame(drift);
     }, { passive: true });
     drift();
+  }
+
+  /* ---------- footer wordmark: fit the full name to the band ---------- */
+  var word = document.querySelector('.band .word');
+  function fitWord() {
+    if (!word) return;
+    var box = word.parentElement.clientWidth - 32;
+    if (box < 80) return;
+    var rng = document.createRange();
+    rng.selectNodeContents(word);
+    var w = rng.getBoundingClientRect().width;
+    var cur = parseFloat(window.getComputedStyle(word).fontSize) || 0;
+    if (!w || !cur) { word.style.fontSize = ''; return; }
+    word.style.fontSize = Math.min(240, Math.max(26, Math.floor(cur * box / w))) + 'px';
+  }
+  fitWord();
+  window.addEventListener('resize', fitWord);
+  window.addEventListener('load', fitWord);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWord);
+
+  /* ---------- interactive hero portrait ----------
+     A light tilt that follows the cursor near the photo, and a finger drag on
+     touch. Transform only while interacting, so the image box stays untransformed
+     at rest. Off entirely under prefers-reduced-motion. */
+  var heroEl = document.querySelector('.hero');
+  if (heroEl && portrait && !reduce) {
+    var MAXD = 7, tiltRaf = 0, tiltX = 0, tiltY = 0, touchStart = null;
+    function paintTilt() {
+      tiltRaf = 0;
+      portrait.style.setProperty('--rx', tiltX.toFixed(2) + 'deg');
+      portrait.style.setProperty('--ry', tiltY.toFixed(2) + 'deg');
+      portrait.style.setProperty('--fx', (-tiltY * 1.3).toFixed(1) + 'px');
+      portrait.style.setProperty('--fy', (tiltX * 1.3).toFixed(1) + 'px');
+    }
+    function restTilt() {
+      touchStart = null;
+      if (tiltRaf) { window.cancelAnimationFrame(tiltRaf); tiltRaf = 0; }
+      tiltX = 0; tiltY = 0;
+      portrait.classList.remove('is-live');
+      portrait.style.setProperty('--rx', '0deg');
+      portrait.style.setProperty('--ry', '0deg');
+      portrait.style.setProperty('--fx', '0px');
+      portrait.style.setProperty('--fy', '0px');
+    }
+    function aimTilt(e) {
+      var r = portrait.getBoundingClientRect();
+      if (!r.width) return;
+      var nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.95)));
+      var ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.95)));
+      tiltX = -ny * MAXD;
+      tiltY = nx * MAXD;
+      portrait.classList.add('is-live');
+      if (!tiltRaf) tiltRaf = window.requestAnimationFrame(paintTilt);
+    }
+    heroEl.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') touchStart = { x: e.clientX, y: e.clientY };
+    }, { passive: true });
+    heroEl.addEventListener('pointermove', function (e) {
+      var r = portrait.getBoundingClientRect();
+      if (e.pointerType === 'touch') {
+        if (!touchStart) return;
+        var dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
+        if (Math.abs(dy) > Math.abs(dx)) return;   /* a scroll, not a tilt */
+      } else {
+        var pad = 70;
+        if (e.clientX < r.left - pad || e.clientX > r.right + pad ||
+            e.clientY < r.top - pad || e.clientY > r.bottom + pad) {
+          if (portrait.classList.contains('is-live')) restTilt();
+          return;
+        }
+      }
+      aimTilt(e);
+    }, { passive: true });
+    heroEl.addEventListener('pointerup', restTilt, { passive: true });
+    heroEl.addEventListener('pointercancel', restTilt, { passive: true });
+    heroEl.addEventListener('pointerleave', restTilt);
+    window.addEventListener('blur', restTilt);
   }
 
   /* ---------- deep link: ?project=friday ---------- */
