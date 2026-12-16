@@ -188,7 +188,7 @@ dialog.about button{margin-top:6px;padding:7px 14px;border:1px solid var(--line2
       <div class="grp">
         <p class="grp-t">Workspace</p>
         <button class="nav on" data-mod="home"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Home</button>
-        <button class="nav" data-mod="agents"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.8 5-3.8s4.4 1.4 5 3.8"/></svg>Agents<span class="n">35</span></button>
+        <button class="nav" data-mod="agents"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.8 5-3.8s4.4 1.4 5 3.8"/></svg>Agents</button>
         <button class="nav" data-mod="code"><svg viewBox="0 0 16 16"><path d="M6 5 3 8l3 3M10 5l3 3-3 3"/></svg>Code</button>
         <button class="nav" data-mod="memory"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="4.5" rx="5" ry="2"/><path d="M3 4.5v7c0 1.1 2.2 2 5 2s5-.9 5-2v-7"/><path d="M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Memory</button>
       </div>
@@ -244,7 +244,7 @@ dialog.about button{margin-top:6px;padding:7px 14px;border:1px solid var(--line2
           <div class="promptbox" id="promptbox">Say &ldquo;Wake up Friday&rdquo;, click the orb, or type below.</div>
 
           <div class="actions">
-            <button class="act" data-say="agents"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.3"/><path d="M3.4 13c.5-2.2 2.3-3.5 4.6-3.5S12.1 10.8 12.6 13"/></svg>33 Agents</button>
+            <button class="act" data-say="agents"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.3"/><path d="M3.4 13c.5-2.2 2.3-3.5 4.6-3.5S12.1 10.8 12.6 13"/></svg>Agents</button>
             <button class="act" data-say="code"><svg viewBox="0 0 16 16"><path d="M6 5 3 8l3 3M10 5l3 3-3 3"/></svg>Code Studio</button>
             <button class="act" data-say="vision"><svg viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.6"/><path d="M5.5 7v2M8 6v4M10.5 7v2"/></svg>Vision TV</button>
             <button class="act" data-say="god"><svg viewBox="0 0 16 16"><path d="M1.5 8S3.9 3.8 8 3.8 14.5 8 14.5 8 12.1 12.2 8 12.2 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="1.9"/></svg>God Eye</button>
@@ -347,7 +347,7 @@ dialog.about button{margin-top:6px;padding:7px 14px;border:1px solid var(--line2
   /* ---------- module views ---------- */
   var MOD = {
     home: null,
-    agents: ['Agents', '35 runnable agents for building, review and research. In the real app this is where you pick one and watch it work.'],
+    agents: ['Agents', 'Specialist agents for building, review and research. In the real app this is where you pick one and watch it work.'],
     code: ['Code', 'The code workspace: files, diffs and the agents that write them.'],
     memory: ['Memory', 'What Friday keeps between sessions: notes, decisions and the files it has read.'],
     god: ['God Eye', 'A live view of the screen, so Friday can see what is open and act on it.'],
@@ -400,7 +400,7 @@ dialog.about button{margin-top:6px;padding:7px 14px;border:1px solid var(--line2
   /* ---------- scripted replies ---------- */
   var REPLIES = [
     [/(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/i, 'Hello Irfan. Voice and screen are ready whenever you need them.'],
-    [/\b(agent|agents|team|35)\b/i, '35 agents are on standby: building, review and research. Name a job and one of them takes it.'],
+    [/\b(agent|agents|team)\b/i, 'Agents are on standby: building, review and research. Name a job and one of them takes it.'],
     [/\b(code|studio|build|bug|refactor)\b/i, 'Code Studio plans the job across a few agents, then streams their work into one place.'],
     [/\b(screen|see|vision|click|type|computer)\b/i, 'I can see the screen, so I can click and type on whatever is open.'],
     [/\b(brief|briefing|today|day|schedule|calendar)\b/i, 'Briefing pulls the day together: what is on, what changed, what needs a reply.'],
