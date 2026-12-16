@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DuetMeet — Concept D v2 · A day with Arjun</title>
+<style>
+:root{--a:#78a6ff;--ok:#5fd6a0;--warn:#e07a6f;--bg:#07090d;--ink:#eef1f6;--mut:#8b93a5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",sans-serif;cursor:none;overflow-x:hidden}
+@media(hover:none){body{cursor:auto}}
+#track{height:1000vh}
+#pin{position:fixed;inset:0;overflow:hidden;contain:strict}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;will-change:transform,opacity;filter:saturate(.92) contrast(1.06)}
+#grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#07090d66,transparent 24%,transparent 55%,#07090dd9),radial-gradient(90% 85% at 50% 45%,transparent 50%,#000b)}
+#mtbg{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,#10141d,#07090d);opacity:0;pointer-events:none;will-change:opacity}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay}
+nav{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:22px 40px}
+.logo{font-weight:650;font-size:17px;display:flex;gap:10px;align-items:center}
+.logo i{display:block;width:20px;height:14px;position:relative}.logo i:before,.logo i:after{content:"";position:absolute;top:0;width:14px;height:14px;border-radius:50%;border:2px solid var(--a)}.logo i:before{left:0}.logo i:after{left:6px;opacity:.6}
+.btn{font:inherit;font-size:14px;color:var(--ink);background:#0b0e14;border:1px solid #ffffff2b;padding:12px 20px;border-radius:10px;cursor:none;transition:background .25s,border-color .25s,color .25s}
+.btn:hover{border-color:var(--a);background:#131a28}
+.btn.p{background:var(--ink);color:#07090d;border-color:var(--ink);font-weight:600}.btn.p:hover{background:var(--a);border-color:var(--a)}
+#clock{position:absolute;left:40px;top:74px;z-index:30;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.14em;color:#aab1c2}
+#clock b{color:#fff;font-size:24px;letter-spacing:.06em;display:block;margin-top:4px;font-weight:500}
+#cap{position:absolute;left:0;right:0;bottom:6vh;z-index:30;text-align:center;pointer-events:none}
+#cap span{display:inline-block;font-size:clamp(20px,2.5vw,34px);font-weight:600;letter-spacing:-.025em;transition:opacity .35s,transform .35s;max-width:86vw;text-shadow:0 2px 24px #000}
+#cap em{font-style:normal;color:var(--a)}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--a);z-index:31;transform-origin:0 50%;transform:scaleX(0)}
+.rail{position:absolute;right:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:12px}
+.rail b{width:9px;height:9px;border-radius:50%;border:1px solid #ffffff66;display:block;cursor:none;transition:transform .3s,background .3s}
+.rail b.on{background:var(--a);border-color:var(--a);transform:scale(1.4)}
+#hint{position:absolute;left:50%;bottom:2vh;transform:translateX(-50%);z-index:30;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8b93a5;transition:opacity .4s}
+/* cursor */
+#spot{position:fixed;left:-160px;top:-160px;width:320px;height:320px;border-radius:50%;pointer-events:none;z-index:40;background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 22%,transparent),transparent);will-change:transform;mix-blend-mode:screen}
+.tr{position:fixed;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:97;background:var(--a);will-change:transform}
+#cur{position:fixed;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;pointer-events:none;z-index:99;will-change:transform}
+#ring{position:fixed;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:1.5px solid #fffc;pointer-events:none;z-index:98;will-change:transform;display:flex;align-items:center;justify-content:center}
+#rg{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#07090d;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s;border:0;background:transparent}
+#ring.h #rg{transform:scale(1.9);background:var(--a)}
+#ring.h{border-color:transparent}
+.rip{position:fixed;z-index:96;width:12px;height:12px;margin:-6px;border-radius:50%;border:1.5px solid var(--a);pointer-events:none;animation:rip .8s ease-out forwards}
+@keyframes rip{to{transform:scale(16);opacity:0}}
+/* stage */
+#stage{position:absolute;left:50%;top:47%;width:1600px;height:900px;margin:-450px 0 0 -800px;transform-origin:50% 50%;will-change:transform}
+.L{position:absolute;inset:0;will-change:transform,opacity}
+.abs{position:absolute}
+.card{background:#0c1017f2;border:1px solid #ffffff1c;border-radius:18px;box-shadow:0 40px 100px #000c,inset 0 1px 0 #ffffff12}
+.ev{position:absolute;left:24px;right:24px;height:80px;border-radius:12px;background:#141a24;border:1px solid #ffffff10;display:flex;align-items:center;padding:0 22px;gap:16px;font-size:26px;font-weight:500;transition:border-color .3s}
+.ev:hover{border-color:var(--a)}
+.ev i{width:5px;height:44px;border-radius:3px;background:#59627a;flex:none}
+.ev small{display:block;font-size:17px;color:var(--mut);font-weight:400;margin-top:4px}
+.ev.me i{background:var(--a)}.ev.bad i{background:var(--warn)}
+.pill{position:absolute;border-radius:999px;padding:10px 20px;font-size:21px;font-weight:600}
+.bub{position:absolute;background:var(--ink);color:#08090c;border-radius:16px;padding:16px 22px;font-size:26px;font-weight:600;line-height:1.25;white-space:nowrap;box-shadow:0 20px 60px #000a}
+.bub:after{content:"";position:absolute;left:34px;bottom:-12px;width:22px;height:22px;background:inherit;transform:rotate(45deg);border-radius:3px}
+#bot1{mix-blend-mode:lighten;border-radius:30px;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
+.win{position:absolute;left:300px;top:130px;width:1000px;height:610px;background:#0b0e14;border:1px solid #ffffff1c;border-radius:16px;overflow:hidden;box-shadow:0 50px 140px #000d;will-change:transform}
+.wbar{height:48px;border-bottom:1px solid #ffffff12;background:#0d1118;display:flex;align-items:center;gap:14px;padding:0 20px;font-size:18px;color:#aab1c2}
+.wbar .dots{display:flex;gap:7px}.wbar .dots i{width:11px;height:11px;border-radius:50%;background:#2a303c}
+.wbar .tt{flex:1;text-align:center;color:#dfe3ec}.wbar .rc{display:flex;align-items:center;gap:8px;font-family:ui-monospace,monospace;font-size:16px}
+.wbar .rc:before{content:"";width:9px;height:9px;border-radius:50%;background:#e5484d;animation:bl 1.4s infinite}
+@keyframes bl{50%{opacity:.25}}
+.grid{position:absolute;left:0;right:0;top:48px;bottom:0;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:12px}
+.tile{position:relative;border-radius:12px;background:#10141c;overflow:hidden;cursor:none}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile:after{content:"";position:absolute;inset:0;border-radius:12px;border:2px solid var(--a);box-shadow:inset 0 0 40px color-mix(in srgb,var(--a) 28%,transparent);opacity:0;transition:opacity .35s}
+.tile.sp:after{opacity:1}
+.tile:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(transparent 60%,#000a);pointer-events:none}
+.nm{position:absolute;left:12px;bottom:9px;font-size:16px;color:#fff;z-index:3;text-shadow:0 1px 8px #000}
+.tile.away img{filter:grayscale(1) brightness(.35);object-position:20% 25%}
+.tile.bot{background:#05060a}.tile.bot img{object-fit:cover;object-position:50% 30%;mix-blend-mode:lighten}
+.tile.bot .wv{position:absolute;left:30%;right:30%;bottom:34px;height:30px;display:flex;gap:4px;align-items:center;z-index:3;opacity:0;transition:opacity .3s}
+.tile.bot.sp .wv,.speak .tile.bot .wv{opacity:1}
+.wv i,.pw i{flex:1;background:var(--a);border-radius:2px;height:100%;transform:scaleY(.12);animation:wave 1s ease-in-out infinite alternate;animation-play-state:paused}
+.wv i:nth-child(3n),.pw i:nth-child(3n){animation-duration:.7s}.wv i:nth-child(4n+1),.pw i:nth-child(4n+1){animation-duration:1.3s}
+@keyframes wave{to{transform:scaleY(1)}}
+.run .wv i,.run .pw i{animation-play-state:running}
+.toast{position:absolute;left:50%;top:70px;background:var(--ink);color:#07090d;padding:10px 20px;border-radius:10px;font-size:20px;font-weight:600;z-index:6;white-space:nowrap;will-change:transform,opacity}
+.panel{position:absolute;left:1150px;top:130px;width:410px;height:610px;background:#0c1017f2;border:1px solid #ffffff1c;border-radius:16px;padding:20px;overflow:hidden;will-change:transform,opacity;box-shadow:0 40px 100px #000c}
+.panel h6{font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--a);font-weight:600;display:flex;justify-content:space-between}
+.pw{display:flex;gap:3px;height:36px;align-items:center;margin:14px 0 6px}
+.tl{margin-top:16px;font-size:22px;line-height:1.35;color:#cfd4e0;min-height:76px}.tl b{display:block;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}.tl.bt b{color:var(--a)}.tl.bt{color:#fff}
+.lg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.lg button{font:inherit;font-size:15px;padding:7px 12px;border-radius:7px;border:1px solid #ffffff1f;background:#ffffff08;color:#cfd4e0;cursor:none}.lg button.on{background:var(--a);color:#06070a;border-color:var(--a);font-weight:600}
+.share{z-index:5;position:absolute;left:0;right:0;top:48px;bottom:0;background:#0b0e14;padding:22px;will-change:opacity}
+.share h5{font-size:26px;font-weight:600}.share small{font-size:16px;color:var(--mut)}
+.bars{position:absolute;left:34px;right:34px;bottom:34px;top:100px;display:flex;gap:3%;align-items:flex-end}.bars i{flex:1;height:100%;background:#2a3142;border-radius:6px 6px 0 0;transform-origin:50% 100%;transition:background .5s,transform .9s cubic-bezier(.2,.8,.2,1)}.bars i.hi{background:var(--a)}
+.bc{position:absolute;left:0;top:0;background:var(--a);color:#06070a;font-weight:700;font-size:15px;padding:4px 10px;border-radius:0 9px 9px 9px;transition:transform 1.5s cubic-bezier(.5,0,.2,1);z-index:3}
+.doc{position:absolute;left:880px;top:90px;width:620px;background:#ecedf1;color:#101218;border-radius:16px;padding:36px 42px;font-size:24px;line-height:1.4;box-shadow:0 50px 120px #000e;will-change:transform}
+.doc small{font-size:16px;color:#6b7080;letter-spacing:.1em}.doc h5{font-size:38px;letter-spacing:-.03em;margin:4px 0 10px}
+.doc .ln{height:10px;border-radius:5px;background:#cbcfda;margin-top:12px}.doc .ai{margin-top:22px;font-size:16px;letter-spacing:.14em;font-weight:700;color:#4a5064}
+.doc label{display:flex;gap:14px;align-items:center;margin-top:14px;cursor:none;font-size:25px}.doc input{width:24px;height:24px;accent-color:#111;cursor:none}
+.chip{position:absolute;background:#0c1017ee;border:1px solid #ffffff1a;border-radius:14px;padding:16px 22px;font-size:20px;color:#aab1c2;will-change:transform,opacity}.chip b{display:block;font-size:44px;color:#fff;letter-spacing:-.03em}
+.ask{display:flex;gap:10px;width:640px}.ask input{flex:1;font:inherit;font-size:22px;color:#fff;background:#0b0e14;border:1px solid #ffffff2a;border-radius:10px;padding:16px 20px;outline:none;cursor:none}.ask input:focus{border-color:var(--a)}
+@media(max-width:760px){nav{padding:14px 18px}#clock{left:18px;top:60px}.rail{right:8px}#cap span{font-size:19px}.bg{object-position:22% 50%}#spot,.tr,#ring,#cur{display:none}}
+nav .logo{color:inherit;text-decoration:none}.links{display:flex;gap:30px}.links a,#foot a{color:#b4bccd;text-decoration:none;font-size:14px;padding:6px 2px;transition:color .2s}.links a:hover,#foot a:hover{color:#fff}#foot{position:absolute;right:40px;bottom:20px;z-index:31;display:flex;gap:22px;align-items:center;font-size:12px;color:#6d7587}#foot a{font-size:12px}@media(max-width:760px){nav .btn{display:none}nav .links{margin-left:auto}#hint{display:none}#clock{top:64px}.links{gap:14px}.links a{font-size:12px}#foot{right:auto;left:18px;bottom:8px;gap:14px}#foot span{display:none}}</style></head><body>
+<div id="track"></div>
+<div id="pin">
+ <img class="bg" id="bg1" src="arjun-desk.jpg" alt="">
+ <img class="bg" id="bg2" src="arjun-relaxed.jpg" alt="" style="opacity:0">
+ <div id="mtbg"></div><div id="grade"></div>
+ <nav><a class="logo" href="index.html"><i></i>DuetMeet</a><div class="links"><a href="about.html">About</a><a href="docs.html">Docs</a><a href="privacy.html">Privacy</a></div><button class="btn p" data-cur="Sign in" onclick="window.location.href='#'">Get early access</button></nav><div id="foot"><a href="about.html">About</a><a href="docs.html">Documentation</a><a href="privacy.html">Privacy</a><span>© 2026 DuetMeet</span></div>
+ <div id="clock">MON<b id="tm">09:00</b></div>
+ <div class="rail" id="rail"></div>
+ <div id="stage">
+  <div class="L" id="s1">
+   <div class="abs card" id="cal" style="left:900px;top:90px;width:560px;height:470px">
+    <div class="abs" style="left:28px;top:22px;font-size:17px;letter-spacing:.16em;color:var(--a);font-weight:600">TODAY · CALENDAR</div>
+    <div class="ev" id="e1" style="top:64px"><i></i><div>Product sync<small>10:00 · Google Meet</small></div></div>
+    <div class="ev me" id="e2" style="top:156px"><i></i><div>Client review<small>14:30 · Zoom</small></div></div>
+    <div class="ev bad" id="e3" style="top:248px"><i></i><div>Hiring panel<small>14:30 · Teams · you</small></div></div>
+    <div class="pill" id="clash" style="left:28px;bottom:26px;background:#e07a6f26;color:#f4aaa2;border:1px solid #e07a6f66">Two meetings at 14:30</div>
+   </div>
+   <button class="btn p abs" id="send" data-cur="Send" style="left:930px;top:640px;font-size:22px;padding:18px 30px;border-radius:12px">Send DuetMeet →</button>
+   <img class="abs" id="bot1" src="bot.jpg" alt="" style="left:1270px;top:600px;width:240px;height:240px">
+   <div class="bub" id="b1" style="left:1130px;top:520px">I'll go. You stay focused.</div>
+  </div>
+  <div class="L" id="mt">
+   <div class="win" id="win">
+    <div class="wbar"><div class="dots"><i></i><i></i><i></i></div><div class="tt" id="wt">Client review</div><div class="rc" id="wtm">14:30</div></div>
+    <div class="grid" id="grid">
+     <div class="tile" data-cur="Hover"><img src="asha.jpg" alt=""><div class="nm">Asha</div></div>
+     <div class="tile" data-cur="Hover"><img src="ravi.jpg" alt=""><div class="nm">Ravi</div></div>
+     <div class="tile" data-cur="Hover"><img src="meera.jpg" alt=""><div class="nm">Meera</div></div>
+     <div class="tile away" data-cur="Hover"><img src="arjun-desk.jpg" alt=""><div class="nm">Arjun · away</div></div>
+     <div class="tile bot" id="bt" data-cur="Hover"><img src="bot.jpg" alt=""><div class="wv" id="bwv"></div><div class="nm">DuetMeet · for Arjun</div></div>
+     <div class="tile" data-cur="Hover"><img src="dev.jpg" alt=""><div class="nm">Dev</div></div>
+    </div>
+    <div class="share" id="share"><h5 id="shh">Q3 revenue by region</h5><small>DuetMeet is sharing its screen</small><div class="bars" id="bars"></div><div class="bc" id="bc">DuetMeet</div></div>
+    <div class="toast" id="toast">DuetMeet joined for Arjun</div>
+   </div>
+   <div class="panel" id="panel"><h6><span>Live transcript</span><span id="lgl">Hinglish</span></h6><div class="pw" id="pw"></div>
+    <div class="tl" id="t1"><b>Asha</b><span></span></div><div class="tl" id="t2"><b>Ravi</b><span></span></div><div class="tl bt" id="t3"><b>DuetMeet</b><span></span></div>
+    <div class="lg" id="lg"><button class="on">Hinglish</button><button>हिन्दी</button><button>తెలుగు</button><button>English</button></div></div>
+  </div>
+  <div class="L" id="s6">
+   <div class="pill" id="rtoast" style="left:880px;top:30px;background:var(--ink);color:#07090d">Report ready · Client review · 42 min</div>
+   <div class="doc" id="doc"><small>MEETING REPORT · CLIENT REVIEW</small><h5>Summary</h5><div class="ln" style="width:96%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:72%"></div><div class="ai">ACTION ITEMS</div><label data-cur="Tick"><input type="checkbox"> Share pricing deck with client</label><label data-cur="Tick"><input type="checkbox"> Fix login bug by Friday</label><label data-cur="Tick"><input type="checkbox"> Book follow-up for next week</label></div>
+   <div class="chip" id="c1" style="left:650px;top:150px"><b>3</b>decisions</div><div class="chip" id="c2" style="left:650px;top:290px"><b>3</b>action items</div><div class="chip" id="c3" style="left:650px;top:430px"><b>Hinglish</b>language used</div>
+  </div>
+  <div class="L" id="s7" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+   <div style="font-size:120px;font-weight:650;letter-spacing:-.045em;line-height:1;text-shadow:0 10px 60px #000">Your meetings,<br>attended.</div>
+   <div style="font-size:30px;color:#aab1c2;margin-top:30px">Live meeting view. Every report. Ask DuetMeet anything.</div>
+   <div class="ask" style="margin-top:36px"><input id="q" placeholder="Ask DuetMeet: what did we decide?"><button class="btn p" id="go" data-cur="Ask" style="font-size:22px">Ask</button></div>
+   <div id="ans" style="font-size:24px;color:#cfd4e0;margin-top:22px;min-height:70px;max-width:900px"></div>
+   <button class="btn p" data-cur="Sign in" onclick="window.location.href='#'" style="font-size:24px;padding:20px 40px;border-radius:12px;margin-top:10px">Get early access</button>
+  </div>
+ </div>
+ <canvas id="grain" width="256" height="256"></canvas>
+ <div id="cap"><span id="cs"></span></div><div id="hint">Scroll to play the story</div><div id="bar"></div>
+ <div id="spot"></div><div class="tr"></div><div class="tr"></div><div class="tr"></div><div class="tr"></div><div class="tr"></div>
+</div>
+<div id="ring"><div id="rg"></div></div><div id="cur"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),sm=x=>x*x*(3-2*x),ob=x=>{x=cl(x);const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// grain once
+(()=>{const c=$('#grain'),x=c.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);c.style.width='100%';c.style.height='100%'})();
+// colour: one blue accent, cyan during the call, green when done
+const AS=[[0,[120,166,255]],[.19,[120,166,255]],[.26,[92,196,216]],[.78,[92,196,216]],[.86,[95,214,160]],[.94,[95,214,160]],[1,[120,166,255]]];
+function acc(p){let i=0;while(i<AS.length-2&&p>AS[i+1][0])i++;const a=AS[i],b=AS[i+1],t=sm(seg(p,a[0],b[0]));return a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*t))}
+const CAPS=[[0,'<em>09:00</em> · Arjun has two meetings at 14:30.'],[.085,'He sends <em>DuetMeet</em> to one of them.'],[.17,'<em>14:30</em> · DuetMeet joins the call for him.'],[.34,'It listens, and writes the transcript live.'],[.5,'Asked a question, it answers in his language.'],[.66,'It shares its screen and presents.'],[.81,'<em>18:00</em> · Arjun opens the report.'],[.94,'Your meetings, attended.']];
+const E={};['s1','mt','s6','s7','bg1','bg2','mtbg','e1','e2','e3','clash','send','bot1','b1','win','panel','toast','bt','share','doc','rtoast','c1','c2','c3','tm','wtm','wt','t1','t2','t3','bar','hint','cs','stage','spot','bc','bars','shh','lgl','grid','pin'].forEach(k=>E[k]=document.getElementById(k));
+const css={};function S(id,prop,val){const k=id+prop;if(css[k]===val)return;css[k]=val;E[id].style[prop]=val}
+const bwv=$("#bwv"),pw=$('#pw');for(let i=0;i<18;i++)bwv.appendChild(document.createElement('i'));for(let i=0;i<40;i++)pw.appendChild(document.createElement('i'));
+const bars=E.bars;for(let i=0;i<6;i++)bars.appendChild(document.createElement('i'));let slide=0;const D=[[.4,.55,.8,.6,.9,1],[.5,.9,.35,.7,1,.6]];let shareK=0;
+function setBars(){[...bars.children].forEach((b,i)=>{b.style.transform=`scaleY(${D[slide][i]*shareK})`;b.classList.toggle('hi',i===(slide?4:5))});E.shh.textContent=slide?'Churn by segment':'Q3 revenue by region'}
+let lang=0;const REP=['Q3 revenue 18% up hai. Pricing page Friday tak live ho jayega.','Q3 रेवेन्यू 18% बढ़ा है। प्राइसिंग पेज शुक्रवार तक लाइव होगा।','Q3 రెవెన్యూ 18% పెరిగింది. ప్రైసింగ్ పేజీ శుక్రవారం లైవ్ అవుతుంది.','Q3 revenue is up 18%. The pricing page goes live by Friday.'];
+const LN=['Hinglish','हिन्दी','తెలుగు','English'];
+const ASK=[['Arjun ka Q3 update chahiye.','Pricing page kab live hoga?'],['अर्जुन का Q3 अपडेट चाहिए।','प्राइसिंग पेज कब लाइव होगा?'],['అర్జున్ Q3 అప్డేట్ కావాలి.','ప్రైసింగ్ పేజీ ఎప్పుడు లైవ్?'],['We need Arjun\'s Q3 update.','When does the pricing page go live?']];
+$$('#lg button').forEach((b,i)=>b.onclick=()=>{$$('#lg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');lang=i;E.lgl.textContent=LN[i];dirty=1});
+// cursor
+const ring=$('#ring'),rg=$('#rg'),cur=$('#cur'),trs=$$('.tr');let mx=-200,my=-200,rx=-200,ry=-200;const trail=trs.map(()=>[-200,-200]);
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+addEventListener('pointerdown',e=>{const r=document.createElement('div');r.className='rip';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),900)});
+let lastH=null;document.addEventListener('pointerover',e=>{const t=e.target.closest('button,input,label,.ev,.tile,.rail b');if(t===lastH)return;lastH=t;ring.classList.toggle('h',!!t);rg.textContent=t?(t.dataset.cur||(t.tagName=='BUTTON'?'Click':'')):''},{passive:true});
+const maxS=()=>document.documentElement.scrollHeight-innerHeight;let MS=1;addEventListener('resize',()=>{MS=maxS();dirty=1});
+function go(p){scrollTo({top:p*maxS(),behavior:'smooth'})}
+E.send.onclick=()=>go(.19);
+const rail=$('#rail');CAPS.forEach(([p])=>{const b=document.createElement('b');b.onclick=()=>go(p+.004);rail.appendChild(b)});
+const AN=['Decision: ship the pricing page on Friday. Owner: Arjun. Client wants a demo next week.','Two action items are still open: the login bug and the follow-up booking.','Arjun was away. DuetMeet spoke for 2 minutes and answered 3 questions.'];let ai=0,at;
+function ask(){clearInterval(at);const s=AN[ai++%3];let k=0;$('#ans').textContent='';at=setInterval(()=>{$('#ans').textContent=s.slice(0,++k);if(k>=s.length)clearInterval(at)},16)}
+$('#go').onclick=ask;$('#q').onkeydown=e=>{if(e.key==='Enter')ask()};
+const sb=document.createElement('button');sb.className='btn';sb.dataset.cur='Next';sb.textContent='Next slide →';sb.style.cssText='position:absolute;right:24px;top:14px;font-size:17px;padding:10px 16px;z-index:5';E.share.appendChild(sb);sb.onclick=()=>{slide^=1;setBars();moveBot()};
+function moveBot(){const b=bars.children[slide?4:5];E.bc.style.transform=`translate(${bars.offsetLeft+b.offsetLeft+b.offsetWidth/2}px,${bars.offsetTop+bars.offsetHeight*(1-D[slide][slide?4:5]*shareK)-6}px)`}
+function typeInto(id,s,k){const sp=E[id].lastElementChild;const t=s.slice(0,Math.floor(s.length*cl(k)));if(sp.textContent!==t)sp.textContent=t}
+let P=-1,dirty=1,lastScroll=-1,mbDone=0,tiles=$$('#grid .tile'),lastSpk='',pause=1,run=0,capI=-1,lastAcc='';
+function scene(p,W,H){
+ const a=acc(p),as=a.join(',');if(as!==lastAcc){lastAcc=as;document.documentElement.style.setProperty('--a',`rgb(${as})`)}
+ S('bar','transform',`scaleX(${p.toFixed(4)})`);S('hint','opacity',p<.02?'1':'0');
+ const KT=[[0,540],[.16,870],[.5,888],[.8,912],[.82,1082],[1,1082]];let m=540;for(let i=0;i<KT.length-1;i++)if(p>=KT[i][0]&&p<=KT[i+1][0])m=KT[i][1]+(KT[i+1][1]-KT[i][1])*seg(p,KT[i][0],KT[i+1][0]);m=Math.round(m);const tm=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');if(E.tm.textContent!==tm){E.tm.textContent=tm;E.wtm.textContent=tm}
+ let ci=0;CAPS.forEach(([cp],i)=>{if(p>=cp)ci=i});if(ci!==capI){capI=ci;E.cs.style.opacity=0;E.cs.style.transform='translateY(8px)';setTimeout(()=>{E.cs.innerHTML=CAPS[ci][1];E.cs.style.opacity=1;E.cs.style.transform='none'},180);[...rail.children].forEach((b,i)=>b.classList.toggle('on',i===ci))}
+ // photos: slow push in, then crossfade
+ const o1=1-sm(seg(p,.14,.2)),k1=seg(p,0,.2);S('bg1','opacity',o1.toFixed(3));S('bg1','transform',`scale(${(1.04+.12*k1).toFixed(4)}) translate3d(${(-1.5*k1).toFixed(2)}%,0,0)`);S('bg1','visibility',o1<.01?'hidden':'visible');
+ const o2=sm(seg(p,.82,.9))*(1-sm(seg(p,.95,.98))*.55),k2=seg(p,.8,1);S('bg2','opacity',o2.toFixed(3));S('bg2','transform',`scale(${(1.14-.08*k2).toFixed(4)})`);S('bg2','visibility',o2<.01?'hidden':'visible');
+ S('mtbg','opacity',(sm(seg(p,.15,.2))*(1-sm(seg(p,.8,.86)))).toFixed(3));
+ // scene 1
+ const so=1-sm(seg(p,.16,.2));S('s1','opacity',so.toFixed(3));S('s1','transform',`scale(${(1+.16*(1-so)).toFixed(4)})`);S('s1','pointerEvents',so<.3?'none':'auto');S('s1','visibility',so<.01?'hidden':'visible');
+ [['e1',.012],['e2',.03],['e3',.048]].forEach(([id,a])=>{const k=sm(seg(p,a,a+.02));S(id,'opacity',k.toFixed(3));S(id,'transform',`translateX(${((1-k)*50).toFixed(1)}px)`)});
+ const ck=sm(seg(p,.07,.085));S('clash','opacity',ck.toFixed(3));S('e3','borderColor',ck>.5?'#e07a6f':'');
+ S('send','opacity',sm(seg(p,.085,.1)).toFixed(3));S('send','transform',`translateY(${((1-sm(seg(p,.085,.1)))*20).toFixed(1)}px)`);
+ const bp=ob(seg(p,.1,.125));S('bot1','opacity',cl(bp*2).toFixed(3));S('bot1','transform',`scale(${bp.toFixed(3)})`);
+ S('b1','opacity',sm(seg(p,.125,.14)).toFixed(3));S('b1','transform',`translateY(${((1-sm(seg(p,.125,.14)))*12).toFixed(1)}px)`);
+ // meeting
+ const mi=sm(seg(p,.16,.2)),mo=sm(seg(p,.78,.83)),mv=mi*(1-mo);S('mt','opacity',mv.toFixed(3));S('mt','transform',`scale(${(.9+.1*mi+.12*mo).toFixed(4)})`);S('mt','pointerEvents',mv<.3?'none':'auto');S('mt','visibility',mv<.01?'hidden':'visible');
+ const ps=sm(seg(p,.32,.36));S('win','transform',`translateX(${(-200*ps).toFixed(1)}px)`);S('panel','opacity',ps.toFixed(3));S('panel','transform',`translateX(${((1-ps)*120).toFixed(1)}px)`);
+ const bj=sm(seg(p,.2,.25));S('bt','opacity',(.25+.75*bj).toFixed(3));
+ const tk=seg(p,.235,.25)*(1-seg(p,.3,.32)),tq=Math.min(1,tk*4);S('toast','opacity',tq.toFixed(3));S('toast','transform',`translate(-50%,${((1-tq)*-14).toFixed(1)}px)`);
+ const spA=p>.34&&p<.385,spR=p>.39&&p<.445,spB=p>.5&&p<.6,sk=''+spA+spR+spB;
+ if(sk!==lastSpk){lastSpk=sk;tiles.forEach(t=>t.classList.remove('sp'));if(spA)tiles[0].classList.add('sp');if(spR)tiles[1].classList.add('sp');if(spB)E.bt.classList.add('sp')}
+ const rn=(spA||spR||spB||(p>.66&&p<.7));E.pin.classList.toggle('run',rn);
+ E.pin.classList.toggle('speak',spB||(p>.66&&p<.7));
+ typeInto('t1',ASK[lang][0],seg(p,.345,.38));typeInto('t2',ASK[lang][1],seg(p,.395,.435));typeInto('t3',REP[lang],seg(p,.505,.6));
+ S('t1','opacity',sm(seg(p,.34,.35)).toFixed(2));S('t2','opacity',sm(seg(p,.39,.4)).toFixed(2));S('t3','opacity',sm(seg(p,.5,.51)).toFixed(2));
+ shareK=sm(seg(p,.66,.7));S('share','opacity',shareK.toFixed(3));S('share','pointerEvents',shareK<.5?'none':'auto');setBars();if(shareK>.9){if(!mbDone){mbDone=1;moveBot()}}else if(shareK<.1)mbDone=0;
+ const wt=p>.66?'Client review · DuetMeet presenting':'Client review';if(E.wt.textContent!==wt)E.wt.textContent=wt;
+ // report
+ const ri=sm(seg(p,.8,.85)),ro=sm(seg(p,.93,.96)),rv=ri*(1-ro);S('s6','opacity',rv.toFixed(3));S('s6','transform',`scale(${(.94+.06*ri+.1*ro).toFixed(4)})`);S('s6','pointerEvents',rv<.3?'none':'auto');S('s6','visibility',rv<.01?'hidden':'visible');
+ const dk=ob(seg(p,.8,.87));S('doc','transform',`translateY(${((1-dk)*460).toFixed(1)}px) rotate(${(-1.2*dk).toFixed(2)}deg)`);S('rtoast','opacity',sm(seg(p,.84,.86)).toFixed(3));
+ ['c1','c2','c3'].forEach((id,i)=>{const k=ob(seg(p,.86+i*.02,.9+i*.02));S(id,'opacity',cl(k*2).toFixed(3));S(id,'transform',`translateX(${((1-k)*-80).toFixed(1)}px)`)});
+ const c7=sm(seg(p,.94,.98));S('s7','opacity',c7.toFixed(3));S('s7','transform',`scale(${(.94+.06*c7).toFixed(4)})`);S('s7','pointerEvents',c7<.3?'none':'auto');S('s7','visibility',c7<.01?'hidden':'visible');
+}
+function frame(){
+ const W=innerWidth,H=innerHeight;
+ // cursor (transforms only)
+ rx+=(mx-rx)*.2;ry+=(my-ry)*.2;
+ cur.style.transform=`translate3d(${mx}px,${my}px,0)`;ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;E.spot.style.transform=`translate3d(${rx}px,${ry}px,0)`;
+ let px=rx,py=ry;trs.forEach((t,i)=>{const q=trail[i];q[0]+=(px-q[0])*(.32-i*.04);q[1]+=(py-q[1])*(.32-i*.04);t.style.transform=`translate3d(${q[0]}px,${q[1]}px,0) scale(${1-i*.17})`;t.style.opacity=(.5-i*.09).toFixed(2);px=q[0];py=q[1]});
+ // scroll
+ const t=scrollY/(MS||1);const prev=P;if(P<0)P=t;P+=(t-P)*.12;if(Math.abs(t-P)<.0003)P=t;
+ if(P!==prev||dirty){dirty=0;const sc=W<760?W/1250:Math.min(W/1560,(H*.9)/900);const ox=((mx-W/2)*-.006).toFixed(1),oy=((my-H/2)*-.006).toFixed(1);S('stage','transform',`translate3d(${ox}px,${oy}px,0) scale(${sc.toFixed(4)})`);scene(P,W,H)}
+ else{const sc=W<760?W/1250:Math.min(W/1560,(H*.9)/900);const ox=((mx-W/2)*-.006).toFixed(1),oy=((my-H/2)*-.006).toFixed(1);S('stage','transform',`translate3d(${ox}px,${oy}px,0) scale(${sc.toFixed(4)})`)}
+ requestAnimationFrame(frame)}
+MS=maxS();requestAnimationFrame(frame);
+</script></body></html>
