@@ -9,7 +9,7 @@
 <meta property="og:description" content="Final-year B.Tech Computer Science (Data Science) student at Vaagdevi Engineering College, Warangal. Builds AI software: a desktop assistant, a meeting assistant, and a multi-agent page builder.">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://irfan1920mohammad-cyber.github.io/portfolio/">
-<meta property="og:image" content="https://irfan1920mohammad-cyber.github.io/portfolio/images/friday-01-home.png">
+<meta property="og:image" content="https://irfan1920mohammad-cyber.github.io/portfolio/images/friday-dashboard.png">
 <meta property="og:image:width" content="1400">
 <meta property="og:image:height" content="815">
 <meta name="twitter:card" content="summary_large_image">
@@ -358,6 +358,7 @@
   .shots{display:grid;gap:12px;margin-top:20px}
   .shot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d0f0e}
   .shot img{width:100%}
+  .shot.narrow{max-width:520px}
   .cap{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:14px 0 0}
   .panel-in .chips{margin-top:4px}
 
@@ -488,7 +489,7 @@
       <button class="folder" type="button" data-project="friday" aria-haspopup="dialog" aria-label="Open Friday, my AI desktop assistant for Windows">
         <span class="doc" aria-hidden="true"></span><span class="doc d2" aria-hidden="true"></span><span class="tab" aria-hidden="true"></span>
         <div class="folder-body">
-          <div class="folder-shot"><img src="images/friday-01-home.png" alt="Friday home screen: a listening orb, a prompt bar and the module sidebar." width="1400" height="815"></div>
+          <div class="folder-shot"><img src="images/friday-dashboard.png" alt="The Friday dashboard: a listening orb, the Quantum, Stark and Aurora voice modes, and the module sidebar." width="1416" height="876"></div>
           <div class="folder-foot">
             <div>
               <p class="folder-name">Friday</p>
@@ -502,14 +503,7 @@
       <button class="folder" type="button" data-project="duetmeet" aria-haspopup="dialog" aria-label="Open DuetMeet, my AI meeting assistant">
         <span class="doc" aria-hidden="true"></span><span class="doc d2" aria-hidden="true"></span><span class="tab" aria-hidden="true"></span>
         <div class="folder-body">
-          <div class="plate">
-            <b>DuetMeet</b>
-            <ul>
-              <li>joins the call</li>
-              <li>follows the language being spoken</li>
-              <li>writes the notes: summary, decisions, action items</li>
-            </ul>
-          </div>
+          <div class="folder-shot"><img src="images/duet-landing.png" alt="The DuetMeet landing page: a scroll story called A day with Arjun, with a calendar panel beside it." width="1440" height="900"></div>
           <div class="folder-foot">
             <div>
               <p class="folder-name">DuetMeet</p>
@@ -608,11 +602,10 @@
       <li>Electron</li><li>React</li><li>TypeScript</li><li>Gemini Live</li><li>Node.js</li>
     </ul>
     <div class="shots">
-      <div class="shot"><img src="images/friday-01-home.png" alt="Friday home screen with the listening orb and prompt bar." width="1400" height="815"></div>
-      <div class="shot"><img src="images/friday-02-agents.png" alt="Friday agents hub listing runnable agents." width="1400" height="815"></div>
-      <div class="shot"><img src="images/friday-03-code-studio.png" alt="Friday code mission control with agent runs and a live process stream." width="1400" height="815"></div>
+      <div class="shot"><img src="images/friday-dashboard.png" alt="The Friday dashboard: the listening orb, the Quantum, Stark and Aurora voice modes, the module sidebar and the prompt bar." width="1416" height="876"></div>
+      <div class="shot narrow"><img src="images/friday-notch.png" alt="Friday's notch pill: the cat icon, the FRIDAY wordmark and the listening dots." width="718" height="152"></div>
     </div>
-    <p class="cap">Friday on Windows: home, the agents hub, code mission control</p>
+    <p class="cap">Friday on Windows: the dashboard, and the notch that sits on top</p>
   </div>
 </dialog>
 
@@ -634,6 +627,10 @@
     <ul class="chips">
       <li>React</li><li>Node.js</li><li>MongoDB</li><li>Google Calendar API</li><li>MeetingBaaS</li><li>Gladia</li><li>Gemini</li>
     </ul>
+    <div class="shots">
+      <div class="shot"><img src="images/duet-landing.png" alt="The DuetMeet landing page: a scroll story called A day with Arjun." width="1440" height="900"></div>
+    </div>
+    <p class="cap">The DuetMeet landing page, a scroll story that plays as you scroll</p>
     <p class="p-note">Built on FlowMeet, a team project where I owned the frontend and the deployment. DuetMeet is my own fork of that codebase.</p>
   </div>
 </dialog>
