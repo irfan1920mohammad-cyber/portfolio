@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Friday - interactive interface preview</title>
+<style>
+:root{
+  --bg:#070b13; --bg2:#0a1020; --panel:#080d18; --side:#0a1120;
+  --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.13);
+  --ink:#e9eef8; --mut:#7e889c; --faint:#525d73;
+  --accent:#3b82f6; --accent-soft:rgba(59,130,246,.14); --accent-line:rgba(59,130,246,.45);
+  --c1:#c9ecff; --c2:#2f6bff; --glow:rgba(47,107,255,.34);
+  --fs:1;
+}
+[data-theme="stark"]{--accent:#a8b3c7;--accent-soft:rgba(168,179,199,.13);--accent-line:rgba(168,179,199,.45);--c1:#ffffff;--c2:#6d7789;--glow:rgba(190,200,220,.22)}
+[data-theme="aurora"]{--accent:#34d399;--accent-soft:rgba(52,211,153,.13);--accent-line:rgba(52,211,153,.45);--c1:#b6ffe4;--c2:#8b5cf6;--glow:rgba(110,231,183,.26)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:Inter,"SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:calc(13.5px * var(--fs));-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{height:100%;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+
+/* ---------- title bar ---------- */
+.tbar{height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-size:.76em;letter-spacing:.16em;font-weight:600;color:#cfd8e8}
+.brand .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tb-r{display:flex;align-items:center;gap:5px}
+.tb-btn{min-width:22px;height:22px;padding:0 6px;border:1px solid var(--line);border-radius:5px;font-size:.72em;color:var(--mut);display:grid;place-items:center;transition:.18s}
+.tb-btn:hover{color:var(--ink);border-color:var(--line2)}
+.tb-btn.on{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+
+/* ---------- shell ---------- */
+.shell{flex:1;display:flex;min-height:0}
+
+/* ---------- sidebar ---------- */
+.side{width:206px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 10px 8px;overflow:auto}
+.logo{display:flex;align-items:center;gap:9px;padding:4px 6px 14px}
+.logo .mk{width:26px;height:26px;border-radius:7px;border:1px solid var(--accent-line);display:grid;place-items:center;font-weight:700;font-size:.9em;color:var(--accent);background:var(--accent-soft)}
+.logo b{display:block;font-size:.92em;letter-spacing:.14em;font-weight:600}
+.logo small{display:block;font-size:.68em;color:var(--faint);letter-spacing:.04em;margin-top:2px}
+.grp{margin:2px 0 10px}
+.grp-t{font-size:.62em;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);padding:6px 8px 5px;font-weight:600}
+.nav{display:flex;align-items:center;gap:9px;width:100%;padding:7px 9px;border-radius:7px;color:var(--mut);font-size:.88em;text-align:left;transition:background .16s,color .16s}
+.nav:hover{background:rgba(255,255,255,.045);color:#c9d3e4}
+.nav.on{background:linear-gradient(90deg,var(--accent-soft),rgba(255,255,255,.02));color:#fff;box-shadow:inset 2px 0 0 var(--accent)}
+.nav .n{margin-left:auto;font-size:.78em;color:var(--faint)}
+.nav svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+.side-foot{margin-top:auto;padding-top:8px}
+.wake{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;font-size:.88em;color:var(--mut)}
+.sw{width:34px;height:18px;border-radius:999px;background:#1b2437;border:1px solid var(--line);position:relative;transition:.2s;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#66718a;transition:.2s}
+.sw[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.sw[aria-checked="true"]:after{left:18px;background:#fff}
+.profile{display:flex;align-items:center;gap:9px;padding:9px 7px 4px;border-top:1px solid var(--line);margin-top:6px}
+.profile .av{width:24px;height:24px;border-radius:50%;background:#16233d;border:1px solid var(--accent-line);display:grid;place-items:center;font-size:.76em;font-weight:600;color:#dce6f7}
+.profile b{display:block;font-size:.82em;font-weight:600}
+.profile small{display:block;font-size:.7em;color:var(--faint)}
+
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px}
+.frame{flex:1;min-height:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column;padding:16px 18px;overflow:hidden}
+.mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mhead>div:first-child{min-width:0}
+.mhead h1{font-size:1.62em;line-height:1.15;letter-spacing:-.02em;font-weight:600}
+.mhead .date{font-size:.8em;color:var(--faint);margin-top:5px}
+.mhead-r{display:flex;align-items:center;gap:6px}
+.pill{display:flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--accent-line);border-radius:7px;background:var(--accent-soft);color:#dbe9ff;font-size:.72em;letter-spacing:.13em;font-weight:600}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.pill.listen{animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55}}
+.iconbtn{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;color:var(--mut)}
+.iconbtn:hover{color:var(--ink);border-color:var(--line2)}
+
+/* home stage */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:9px;padding:6px 0 2px;min-height:0;overflow-y:auto}
+.stage>*{flex:none}
+.orbwrap{position:relative;width:min(200px,34vh);aspect-ratio:1;flex:none}
+.orbwrap canvas{width:100%;height:100%;display:block;cursor:pointer}
+.orb-hint{font-size:.66em;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap;opacity:.85}
+.modes{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)}
+.modes button{padding:5px 14px;border-radius:6px;font-size:.8em;color:var(--mut);transition:.16s}
+.modes button.on{background:var(--accent-soft);color:#fff;box-shadow:inset 0 0 0 1px var(--accent-line)}
+.modes button:hover{color:#dce6f7}
+.promptbox{width:min(520px,100%);border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--faint);font-size:.85em;background:rgba(255,255,255,.012)}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.act{display:flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:7px;font-size:.8em;color:var(--mut);transition:.16s}
+.act:hover{color:#dbe5f5;border-color:var(--line2);background:rgba(255,255,255,.03)}
+.act svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.composer{width:min(620px,100%);display:flex;gap:6px}
+.composer input{flex:1;min-width:0;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:10px 13px;color:var(--ink);font:inherit;font-size:.88em}
+.composer input::placeholder{color:var(--faint)}
+.composer input:focus{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+.send{width:38px;border-radius:8px;background:var(--accent);display:grid;place-items:center;flex:none;transition:.16s}
+.send:hover{filter:brightness(1.12)}
+.send svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pnote{font-size:.72em;color:var(--faint);text-align:center;max-width:56ch;line-height:1.5}
+
+/* short frames (a phone panel, or a small laptop window): keep the input reachable */
+@media (max-height:640px){
+  .stage{justify-content:flex-start;gap:6px}
+  .orbwrap{width:min(124px,22vh)}
+  .orb-hint{display:none}
+  .promptbox{display:none}
+  .pnote{font-size:.66em}
+}
+
+/* chat */
+.chat{width:min(620px,100%);flex:none;display:flex;flex-direction:column;gap:8px;max-height:30vh;overflow:auto;padding:2px}
+.msg{max-width:86%;padding:8px 12px;border-radius:10px;font-size:.85em;line-height:1.5}
+.msg.me{align-self:flex-end;background:var(--accent-soft);border:1px solid var(--accent-line);color:#eaf1ff}
+.msg.fr{align-self:flex-start;background:rgba(255,255,255,.035);border:1px solid var(--line);color:#dae3f2}
+.tag{display:block;font-size:.62em;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+
+/* module view */
+.modview{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:10px 2px}
+.modview h2{font-size:1.35em;letter-spacing:-.01em;font-weight:600}
+.modview p{color:var(--mut);font-size:.9em;line-height:1.6;max-width:56ch}
+.modview .badge{align-self:flex-start;font-size:.68em;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+
+/* ---------- status bar ---------- */
+.sbar{height:40px;flex:none;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;gap:8px;background:var(--bg2)}
+.sbar .grp-r{display:flex;gap:6px}
+.sbtn{display:flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:6px;font-size:.8em;color:var(--mut)}
+.sbtn:hover{color:#dbe5f5;border-color:var(--line2)}
+.sbtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sbtn.pri{color:#dbe9ff;border-color:var(--accent-line);background:var(--accent-soft)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%) translateY(8px);background:#101a2c;border:1px solid var(--line2);color:#dbe5f5;padding:8px 14px;border-radius:8px;font-size:.8em;opacity:0;pointer-events:none;transition:.22s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* about dialog */
+dialog.about{width:min(430px,92vw);border:1px solid var(--line2);border-radius:12px;background:#0a1120;color:var(--ink);padding:20px}
+dialog.about::backdrop{background:rgba(4,7,13,.72)}
+dialog.about h3{font-size:1em;margin-bottom:10px}
+dialog.about p{color:var(--mut);font-size:.85em;line-height:1.6;margin-bottom:10px}
+dialog.about button{margin-top:6px;padding:7px 14px;border:1px solid var(--line2);border-radius:7px;font-size:.82em;color:#dbe5f5}
+
+/* ---------- mobile ---------- */
+.mstrip{display:none}
+@media (max-width:760px){
+  .side{display:none}
+  .mstrip{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--side);flex:none;scrollbar-width:none}
+  .mstrip::-webkit-scrollbar{display:none}
+  .mstrip button{flex:none;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:.78em;color:var(--mut);white-space:nowrap}
+  .mstrip button.on{color:#fff;border-color:var(--accent-line);background:var(--accent-soft)}
+  .main{padding:8px}
+  .frame{padding:14px}
+  .mhead h1{font-size:1.28em}
+  .orbwrap{width:min(150px,30vh)}
+  .orb-hint{display:none}
+  .stage{gap:7px;padding:4px 0}
+  .promptbox{padding:12px;font-size:.82em}
+  .act{padding:5px 9px;gap:6px;font-size:.76em}
+  .actions{gap:5px}
+  .chat{max-height:26vh}
+  .sbar .grp-r .hide-s{display:none}
+  .pnote{font-size:.66em}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-theme="quantum">
+
+  <div class="tbar">
+    <div class="brand"><span class="dot"></span> FRIDAY</div>
+    <div class="tb-r">
+      <button class="tb-btn" data-size="s" aria-label="Smaller text">S</button>
+      <button class="tb-btn on" data-size="m" aria-label="Normal text">M</button>
+      <button class="tb-btn" data-size="l" aria-label="Larger text">L</button>
+      <button class="tb-btn" id="btnFull" aria-label="Full screen" title="Full screen">&#9974;</button>
+      <button class="tb-btn" id="btnAbout" aria-label="About this preview" title="About this preview">?</button>
+    </div>
+  </div>
+
+  <div class="mstrip" id="mstrip"></div>
+
+  <div class="shell">
+    <aside class="side">
+      <div class="logo"><span class="mk">F</span><div><b>FRIDAY</b><small>Personal AI</small></div></div>
+
+      <div class="grp">
+        <p class="grp-t">Workspace</p>
+        <button class="nav on" data-mod="home"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Home</button>
+        <button class="nav" data-mod="agents"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.8 5-3.8s4.4 1.4 5 3.8"/></svg>Agents<span class="n">35</span></button>
+        <button class="nav" data-mod="code"><svg viewBox="0 0 16 16"><path d="M6 5 3 8l3 3M10 5l3 3-3 3"/></svg>Code</button>
+        <button class="nav" data-mod="memory"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="4.5" rx="5" ry="2"/><path d="M3 4.5v7c0 1.1 2.2 2 5 2s5-.9 5-2v-7"/><path d="M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>Memory</button>
+      </div>
+
+      <div class="grp">
+        <p class="grp-t">Control</p>
+        <button class="nav" data-mod="god"><svg viewBox="0 0 16 16"><path d="M1.5 8S3.9 3.8 8 3.8 14.5 8 14.5 8 12.1 12.2 8 12.2 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="1.9"/></svg>God Eye</button>
+        <button class="nav" data-mod="messages"><svg viewBox="0 0 16 16"><path d="M13.5 8.6c0 2.4-2.5 4.3-5.5 4.3-.7 0-1.4-.1-2-.3L3 13.5l.8-2.2C2.7 10.5 2 9.6 2 8.6 2 6.2 4.5 4.3 8 4.3s5.5 1.9 5.5 4.3Z"/></svg>Messages</button>
+      </div>
+
+      <div class="grp">
+        <p class="grp-t">Daily</p>
+        <button class="nav" data-mod="briefing"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>Briefing</button>
+        <button class="nav" data-mod="research"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></svg>Research</button>
+        <button class="nav" data-mod="notes"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.6"/><path d="M5 6h6M5 9h6"/></svg>Notes</button>
+        <button class="nav" data-mod="create"><svg viewBox="0 0 16 16"><path d="M11.5 2.5 13.5 4.5 6 12l-2.5.5.5-2.5Z"/><path d="M2.5 14h11"/></svg>Create</button>
+      </div>
+
+      <div class="side-foot">
+        <button class="nav" data-mod="more"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="8.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="8.5" width="5" height="5" rx="1"/><path d="M11 9v4M9 11h4"/></svg>More modules</button>
+        <button class="nav" data-mod="settings"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.5M8 12.7v1.5M1.8 8h1.5M12.7 8h1.5M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>Settings</button>
+        <div class="wake">Wake word <button class="sw" id="swWake" role="switch" aria-checked="true" aria-label="Wake word"></button></div>
+        <div class="profile"><span class="av">M</span><div><b>Mohammad Irfan</b><small>Standby</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="frame">
+        <div class="mhead">
+          <div>
+            <h1 id="greet">Good afternoon, Irfan</h1>
+            <p class="date" id="today">Wednesday, December 16</p>
+          </div>
+          <div class="mhead-r">
+            <span class="pill" id="status"><i></i> <span id="statusTxt">READY</span></span>
+            <button class="iconbtn" id="btnExpand" title="Full screen" aria-label="Full screen">&#9974;</button>
+          </div>
+        </div>
+
+        <div class="stage" id="stageHome">
+          <div class="orbwrap">
+            <canvas id="orb" aria-label="The Friday orb"></canvas>
+          </div>
+          <span class="orb-hint" id="orbHint">Click the orb</span>
+
+          <div class="modes" role="group" aria-label="Voice mode">
+            <button data-mode="quantum" class="on">Quantum</button>
+            <button data-mode="stark">Stark</button>
+            <button data-mode="aurora">Aurora</button>
+          </div>
+
+          <div class="chat" id="chat" hidden></div>
+          <div class="promptbox" id="promptbox">Say &ldquo;Wake up Friday&rdquo;, click the orb, or type below.</div>
+
+          <div class="actions">
+            <button class="act" data-say="agents"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.3"/><path d="M3.4 13c.5-2.2 2.3-3.5 4.6-3.5S12.1 10.8 12.6 13"/></svg>33 Agents</button>
+            <button class="act" data-say="code"><svg viewBox="0 0 16 16"><path d="M6 5 3 8l3 3M10 5l3 3-3 3"/></svg>Code Studio</button>
+            <button class="act" data-say="vision"><svg viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.6"/><path d="M5.5 7v2M8 6v4M10.5 7v2"/></svg>Vision TV</button>
+            <button class="act" data-say="god"><svg viewBox="0 0 16 16"><path d="M1.5 8S3.9 3.8 8 3.8 14.5 8 14.5 8 12.1 12.2 8 12.2 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="1.9"/></svg>God Eye</button>
+            <button class="act" data-say="briefing"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8"/></svg>Briefing</button>
+          </div>
+
+          <form class="composer" id="composer" autocomplete="off">
+            <input id="say" type="text" placeholder="Say &ldquo;Friday&rdquo; or type a message" aria-label="Type a message">
+            <button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 16 16"><path d="M8 12.5V4M4.6 7.2 8 3.8l3.4 3.4"/></svg></button>
+          </form>
+
+          <p class="pnote">Interactive preview of Friday&rsquo;s interface. Replies here are a few scripted examples, not a live model. The real app runs on Windows with a live model behind it.</p>
+        </div>
+
+        <div class="modview" id="modView" hidden>
+          <span class="badge">Preview</span>
+          <h2 id="modTitle">Agents</h2>
+          <p id="modText"></p>
+          <p class="pnote" style="text-align:left">This module is not included in the interactive preview. The real app opens it on Windows.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="sbar">
+    <button class="sbtn pri" data-toast="Live voice needs the real app on Windows. Not available in this preview."><svg viewBox="0 0 16 16"><rect x="6" y="2.5" width="4" height="7" rx="2"/><path d="M3.8 8a4.2 4.2 0 0 0 8.4 0M8 12.2V14"/></svg>Start Live Voice</button>
+    <div class="grp-r">
+      <button class="sbtn hide-s" data-toast="Audio output is shown here for layout only."><svg viewBox="0 0 16 16"><path d="M3 6.5h2.2L8.5 4v8L5.2 9.5H3Z"/><path d="M10.8 6.2a2.6 2.6 0 0 1 0 3.6"/></svg>Audio ON</button>
+      <button class="sbtn hide-s" data-toast="Screen vision needs the real app on Windows."><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1.4"/><path d="M6 13.5h4"/></svg>Screen</button>
+      <button class="sbtn" data-toast="The desktop cat lives in the real app."><svg viewBox="0 0 16 16"><path d="M3.5 6.5 3 3l3 1.4a6 6 0 0 1 4 0L13 3l-.5 3.5"/><path d="M4 8.5a4 4 0 0 0 8 0"/><circle cx="6.4" cy="8" r=".6"/><circle cx="9.6" cy="8" r=".6"/></svg>Cat</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<dialog class="about" id="about">
+  <h3>This is an interactive preview, not the app</h3>
+  <p>It is a rebuild of Friday&rsquo;s dashboard in plain HTML, CSS and JavaScript, made to show the interface without installing anything. An Electron desktop app cannot run in a browser tab.</p>
+  <p>The real Friday runs on Windows, listens in realtime and has a live model behind it. Here the orb, the sidebar, the voice-mode switch and the prompt box work, and the replies are a few scripted examples.</p>
+  <button id="aboutClose">Close</button>
+</dialog>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- greeting + date (today, in the visitor's own clock) ---------- */
+  var now = new Date();
+  var h = now.getHours();
+  var part = h < 12 ? 'morning' : (h < 17 ? 'afternoon' : 'evening');
+  document.getElementById('greet').textContent = 'Good ' + part + ', Irfan';
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('today').textContent = days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate();
+
+  /* ---------- text size ---------- */
+  document.querySelectorAll('[data-size]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-size]').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      var k = b.dataset.size === 's' ? 0.9 : (b.dataset.size === 'l' ? 1.14 : 1);
+      app.style.setProperty('--fs', k);
+    });
+  });
+
+  /* ---------- toast ---------- */
+  var toastEl = document.getElementById('toast'), toastT;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+  }
+  document.querySelectorAll('[data-toast]').forEach(function (b) {
+    b.addEventListener('click', function () { toast(b.dataset.toast); });
+  });
+
+  /* ---------- full screen + about ---------- */
+  function full() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    else toast('Full screen is not available in this frame.');
+  }
+  document.getElementById('btnFull').addEventListener('click', full);
+  document.getElementById('btnExpand').addEventListener('click', full);
+  var about = document.getElementById('about');
+  document.getElementById('btnAbout').addEventListener('click', function () { about.showModal(); });
+  document.getElementById('aboutClose').addEventListener('click', function () { about.close(); });
+
+  /* ---------- wake word toggle ---------- */
+  var sw = document.getElementById('swWake');
+  sw.addEventListener('click', function () {
+    var on = sw.getAttribute('aria-checked') === 'true';
+    sw.setAttribute('aria-checked', on ? 'false' : 'true');
+    toast(on ? 'Wake word off (preview only).' : 'Wake word on (preview only).');
+  });
+
+  /* ---------- module views ---------- */
+  var MOD = {
+    home: null,
+    agents: ['Agents', '35 runnable agents for building, review and research. In the real app this is where you pick one and watch it work.'],
+    code: ['Code', 'The code workspace: files, diffs and the agents that write them.'],
+    memory: ['Memory', 'What Friday keeps between sessions: notes, decisions and the files it has read.'],
+    god: ['God Eye', 'A live view of the screen, so Friday can see what is open and act on it.'],
+    messages: ['Messages', 'One inbox for the conversations Friday handles for you.'],
+    briefing: ['Briefing', 'The day pulled together: what is on, what changed, what needs a reply.'],
+    research: ['Research', 'A question in, sources and a short answer out.'],
+    notes: ['Notes', 'Notes taken while working, kept next to the task they belong to.'],
+    create: ['Create', 'Documents and decks written from a single instruction.'],
+    more: ['More modules', 'The rest of the module list.'],
+    settings: ['Settings', 'Voice, models, keys and window behaviour.'],
+  };
+  var stageHome = document.getElementById('stageHome');
+  var modView = document.getElementById('modView');
+  var modTitle = document.getElementById('modTitle');
+  var modText = document.getElementById('modText');
+
+  function setMod(id) {
+    document.querySelectorAll('.nav').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.mod === id);
+    });
+    document.querySelectorAll('#mstrip button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.mod === id);
+    });
+    if (id === 'home') {
+      stageHome.hidden = false;
+      modView.hidden = true;
+    } else {
+      var m = MOD[id] || [id, ''];
+      modTitle.textContent = m[0];
+      modText.textContent = m[1];
+      stageHome.hidden = true;
+      modView.hidden = false;
+    }
+  }
+  document.querySelectorAll('.nav').forEach(function (b) {
+    b.addEventListener('click', function () { setMod(b.dataset.mod); });
+  });
+
+  /* mobile module strip, built from the same list */
+  var strip = document.getElementById('mstrip');
+  [['home','Home'],['agents','Agents'],['code','Code'],['memory','Memory'],['god','God Eye'],['messages','Messages'],['briefing','Briefing'],['research','Research'],['notes','Notes'],['create','Create'],['settings','Settings']].forEach(function (p) {
+    var b = document.createElement('button');
+    b.textContent = p[1];
+    b.dataset.mod = p[0];
+    if (p[0] === 'home') b.classList.add('on');
+    b.addEventListener('click', function () { setMod(p[0]); });
+    strip.appendChild(b);
+  });
+
+  /* ---------- scripted replies ---------- */
+  var REPLIES = [
+    [/(hi|hello|hey|namaste|good (morning|afternoon|evening))\b/i, 'Hello Irfan. Voice and screen are ready whenever you need them.'],
+    [/\b(agent|agents|team|35)\b/i, '35 agents are on standby: building, review and research. Name a job and one of them takes it.'],
+    [/\b(code|studio|build|bug|refactor)\b/i, 'Code Studio plans the job across a few agents, then streams their work into one place.'],
+    [/\b(screen|see|vision|click|type|computer)\b/i, 'I can see the screen, so I can click and type on whatever is open.'],
+    [/\b(brief|briefing|today|day|schedule|calendar)\b/i, 'Briefing pulls the day together: what is on, what changed, what needs a reply.'],
+    [/\b(note|notes|memory|remember)\b/i, 'Notes and memory keep what we decided, so you do not have to repeat yourself.'],
+    [/\b(research|search|find|look up)\b/i, 'Research runs on the web and comes back with the sources.'],
+    [/\b(wake up|friday|are you there|listen)\b/i, 'I am here. Say what you need.'],
+    [/\b(thanks|thank you|ok|okay|cool)\b/i, 'Any time.'],
+  ];
+  var FALLBACK = 'Noted. In the real app that goes to the live model. This preview only has a few scripted answers.';
+
+  var chat = document.getElementById('chat');
+  var promptbox = document.getElementById('promptbox');
+  var input = document.getElementById('say');
+  var status = document.getElementById('status');
+  var statusTxt = document.getElementById('statusTxt');
+
+  function bubble(who, text) {
+    chat.hidden = false;
+    promptbox.hidden = true;
+    var d = document.createElement('div');
+    d.className = 'msg ' + who;
+    if (who === 'fr') {
+      var t = document.createElement('span');
+      t.className = 'tag';
+      t.textContent = 'scripted preview reply';
+      d.appendChild(t);
+    }
+    d.appendChild(document.createTextNode(text));
+    chat.appendChild(d);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function answer(q) {
+    for (var i = 0; i < REPLIES.length; i++) {
+      if (REPLIES[i][0].test(q)) return REPLIES[i][1];
+    }
+    return FALLBACK;
+  }
+
+  function send(text) {
+    text = (text || '').trim();
+    if (!text) return;
+    bubble('me', text);
+    input.value = '';
+    statusTxt.textContent = 'THINKING';
+    status.classList.add('listen');
+    setTimeout(function () {
+      statusTxt.textContent = 'READY';
+      status.classList.remove('listen');
+      bubble('fr', answer(text));
+      pulse();
+    }, 520);
+  }
+
+  document.getElementById('composer').addEventListener('submit', function (e) {
+    e.preventDefault();
+    send(input.value);
+  });
+
+  document.querySelectorAll('.act').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.say;
+      var q = { agents: 'agents', code: 'code studio', vision: 'can you see my screen', god: 'god eye', briefing: 'briefing for today' }[k] || k;
+      send(q);
+      setMod('home');
+    });
+  });
+
+  /* ---------- voice mode ---------- */
+  var modeBtns = document.querySelectorAll('.modes button');
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      modeBtns.forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      app.setAttribute('data-theme', b.dataset.mode);
+      readPalette();
+    });
+  });
+
+  /* ---------- the orb ---------- */
+  var cv = document.getElementById('orb');
+  var ctx = cv.getContext('2d');
+  var pal = { c1: [201, 236, 255], c2: [47, 107, 255], glow: [47, 107, 255] };
+  function hex2rgb(h) {
+    h = h.replace('#', '');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function readPalette() {
+    var cs = getComputedStyle(app);
+    pal.c1 = hex2rgb(cs.getPropertyValue('--c1').trim() || '#c9ecff');
+    pal.c2 = hex2rgb(cs.getPropertyValue('--c2').trim() || '#2f6bff');
+    pal.glow = pal.c2;
+  }
+  readPalette();
+
+  var N = 1500;
+  var pts = [];
+  for (var i = 0; i < N; i++) {
+    var k = i + 0.5;
+    var phi = Math.acos(1 - 2 * k / N);
+    var theta = Math.PI * (1 + Math.sqrt(5)) * k;
+    var r = 1 + (Math.random() - 0.5) * 0.05;
+    pts.push({
+      x: Math.sin(phi) * Math.cos(theta) * r,
+      y: Math.cos(phi) * r,
+      z: Math.sin(phi) * Math.sin(theta) * r,
+      s: 0.3 + Math.random() * 0.75,
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+  /* a denser, brighter cluster inside, so the middle glows like the real orb */
+  var NI = 420;
+  for (var j = 0; j < NI; j++) {
+    var kk = j + 0.5;
+    var p2 = Math.acos(1 - 2 * kk / NI);
+    var t2 = Math.PI * (1 + Math.sqrt(5)) * kk;
+    var r2 = 0.52 + (Math.random() - 0.5) * 0.16;
+    pts.push({
+      x: Math.sin(p2) * Math.cos(t2) * r2,
+      y: Math.cos(p2) * r2,
+      z: Math.sin(p2) * Math.sin(t2) * r2,
+      s: 0.3 + Math.random() * 0.6,
+      ph: Math.random() * Math.PI * 2,
+      core: true
+    });
+  }
+
+  var W = 0, H = 0, R = 0, dpr = 1;
+  function size() {
+    var b = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(40, b.width);
+    H = Math.max(40, b.height);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(W, H) * 0.30;
+  }
+  size();
+  window.addEventListener('resize', size);
+
+  var ay = 0.4, ax = -0.12, tay = 0.4, tax = -0.12;
+  var tiltX = 0, tiltY = 0, targetTiltX = 0, targetTiltY = 0;
+  var listening = 0, pulseK = 0;
+  function pulse() { pulseK = 1; }
+
+  cv.addEventListener('pointermove', function (e) {
+    var b = cv.getBoundingClientRect();
+    targetTiltY = ((e.clientX - b.left) / b.width - 0.5) * 1.1;
+    targetTiltX = ((e.clientY - b.top) / b.height - 0.5) * 0.9;
+  });
+  cv.addEventListener('pointerleave', function () { targetTiltX = 0; targetTiltY = 0; });
+  cv.addEventListener('click', function () {
+    listening = listening ? 0 : 1;
+    statusTxt.textContent = listening ? 'LISTENING' : 'READY';
+    status.classList.toggle('listen', !!listening);
+    document.getElementById('orbHint').textContent = listening ? 'Listening' : 'Click the orb';
+    pulse();
+    if (listening) {
+      setTimeout(function () {
+        if (!listening) return;
+        listening = 0;
+        statusTxt.textContent = 'READY';
+        status.classList.remove('listen');
+        document.getElementById('orbHint').textContent = 'Click the orb';
+        bubble('fr', 'Voice input only runs in the real app. This preview can show the listening state, not hear you.');
+      }, 2200);
+    }
+  });
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    var cx = W / 2, cy = H / 2;
+    var rr = R * (1 + Math.sin(t * 0.0011) * 0.012 + pulseK * 0.09);
+    if (listening) rr *= 1.03;
+
+    /* soft glow behind the sphere */
+    var g = ctx.createRadialGradient(cx, cy, rr * 0.15, cx, cy, rr * 2.1);
+    g.addColorStop(0, 'rgba(' + pal.glow[0] + ',' + pal.glow[1] + ',' + pal.glow[2] + ',0.30)');
+    g.addColorStop(0.45, 'rgba(' + pal.glow[0] + ',' + pal.glow[1] + ',' + pal.glow[2] + ',0.10)');
+    g.addColorStop(1, 'rgba(' + pal.glow[0] + ',' + pal.glow[1] + ',' + pal.glow[2] + ',0)');
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr * 2.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* project the particle shell */
+    var cosY = Math.cos(ay), sinY = Math.sin(ay);
+    var cosX = Math.cos(ax), sinX = Math.sin(ax);
+    var d = 3.2;
+    var jitter = listening ? 0.045 : 0.014;
+
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      var wob = Math.sin(t * 0.0016 + p.ph) * jitter;
+      var x = p.x + p.x * wob, y = p.y + p.y * wob, z = p.z + p.z * wob;
+
+      var x1 = x * cosY - z * sinY;
+      var z1 = x * sinY + z * cosY;
+      var y1 = y * cosX - z1 * sinX;
+      var z2 = y * sinX + z1 * cosX;
+
+      var sc = d / (d - z2);
+      var px = cx + x1 * sc * rr;
+      var py = cy + y1 * sc * rr;
+      var depth = (z2 + 1) / 2;
+
+      var rad = p.s * sc * (0.55 + depth * 1.35);
+      var a = (0.07 + depth * 0.9) * (p.core ? 1.7 : 1);
+      var mix = depth;
+      var rC = Math.round(pal.c2[0] + (pal.c1[0] - pal.c2[0]) * mix);
+      var gC = Math.round(pal.c2[1] + (pal.c1[1] - pal.c2[1]) * mix);
+      var bC = Math.round(pal.c2[2] + (pal.c1[2] - pal.c2[2]) * mix);
+
+      ctx.fillStyle = 'rgba(' + rC + ',' + gC + ',' + bC + ',' + a.toFixed(3) + ')';
+      if (rad < 0.9) {
+        ctx.fillRect(px - rad * 0.5, py - rad * 0.5, rad * 2, rad * 2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    /* bright core */
+    var core = ctx.createRadialGradient(cx, cy, 0, cx, cy, rr * 0.55);
+    core.addColorStop(0, 'rgba(255,255,255,' + (0.20 + pulseK * 0.18) + ')');
+    core.addColorStop(0.5, 'rgba(' + pal.c1[0] + ',' + pal.c1[1] + ',' + pal.c1[2] + ',0.10)');
+    core.addColorStop(1, 'rgba(' + pal.c1[0] + ',' + pal.c1[1] + ',' + pal.c1[2] + ',0)');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(64, now - last);
+    last = now;
+    tay += dt * 0.00016;
+    tiltX += (targetTiltX - tiltX) * 0.06;
+    tiltY += (targetTiltY - tiltY) * 0.06;
+    ay = tay + tiltY;
+    ax = -0.12 + tiltX;
+    pulseK *= 0.965;
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+  if (reduce) {
+    draw(0);
+    document.querySelectorAll('.orbwrap canvas').forEach(function () { });
+  } else {
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('resize', function () { if (reduce) draw(0); });
+})();
+</script>
+</body>
+</html>
