@@ -392,6 +392,11 @@
   .cap{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin:14px 0 0}
   .panel-in .chips{margin-top:4px}
 
+  /* ---------- friday demo clip ---------- */
+  .demo{margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#070b13}
+  .demo video{display:block;width:100%;height:auto;background:#070b13}
+  .demo .embed-bar span:last-child{color:var(--faint)}
+
   /* ---------- problem and decision ---------- */
   .pdec{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 24px}
   .pdec > div{border-top:1px solid var(--line);padding-top:12px}
@@ -691,6 +696,18 @@
       <b>Interactive preview, not the app</b>
       <p>Friday is an Electron desktop app, so it cannot run in a browser tab. This panel is a rebuild of its interface in plain HTML, CSS and JavaScript: the orb, the sidebar, the voice modes and the prompt box all respond, and the replies are a few scripted examples. The real Friday runs on Windows with a live model behind it.</p>
     </div>
+    <!-- Friday demo clip.
+         To swap in a real screen recording of Friday on Windows, replace
+         images/friday-preview.mp4 and images/friday-preview-poster.jpg, keeping
+         those two filenames, then update the caption under the clip. This block
+         is the only place on the page that points at the video. -->
+    <div class="demo">
+      <div class="embed-bar"><span>Friday &middot; demo &middot; 21s</span><span>Interactive preview &middot; scripted replies</span></div>
+      <video src="images/friday-preview.mp4" poster="images/friday-preview-poster.jpg"
+             width="1280" height="800" autoplay muted loop playsinline controls preload="metadata"
+             aria-label="A 21 second recording of the interactive Friday preview: the orb, a typed instruction, and the Agents, Code Studio and Briefing chips answering with scripted replies."></video>
+    </div>
+    <p class="cap">Recorded from the preview below. The replies are scripted examples, not footage of the Windows app</p>
     <div class="embed">
       <div class="embed-bar"><span>Friday &middot; preview</span><a href="friday/" target="_blank" rel="noopener">Open full screen &#8599;</a></div>
       <iframe data-src="friday/" title="Interactive preview of the Friday dashboard" loading="lazy"></iframe>
@@ -952,6 +969,17 @@
   /* ---------- deep link: ?project=friday ---------- */
   var m = /[?&]project=([a-z]+)/.exec(location.search);
   if (m) setTimeout(function () { openPanel(m[1]); }, 120);
+})();
+</script>
+<script>
+(function () {
+  /* the demo clip stays still for anyone who asked for reduced motion */
+  var v = document.querySelector('.demo video');
+  if (v && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.removeAttribute('autoplay');
+    v.removeAttribute('loop');
+    try { v.pause(); } catch (e) {}
+  }
 })();
 </script>
 </body>
